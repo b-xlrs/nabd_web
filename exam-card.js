@@ -227,6 +227,12 @@
     try { ok = !!window.NabdAndroid?.requestExamWidget?.(); } catch { ok = false; }
     toast(ok ? 'وافق على إضافة الاختصار للشاشة الرئيسية.' : 'إذا ما ظهر طلب الإضافة، ضيف ودجت «عداد الامتحانات» من ودجتات الشاشة الرئيسية.');
   });
+  $('#xcLiveWidget')?.addEventListener('click', () => {
+    if (notifyMode === 'off') { notifyMode = active; try { localStorage.setItem(NOTIFY_KEY, notifyMode); } catch { /* تجاهل */ } applyExamNotification(false); }
+    let ok = false;
+    try { ok = !!window.NabdAndroid?.requestExamLiveWidget?.(); } catch { ok = false; }
+    toast(ok ? 'وافق على إضافة اختصار العدّاد المتحرك.' : 'إذا ما ظهر طلب الإضافة، ضيف ودجت «عداد الامتحانات المتحرك» من ودجتات الشاشة الرئيسية.');
+  });
   applyExamNotification(false);
 
   setTab(active);
