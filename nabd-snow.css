@@ -1,5 +1,5 @@
 /* ثلج وبلورات: طبقة الرسم + صقيع على الأطراف */
-#nabdSnow{position:fixed;inset:0;z-index:55;pointer-events:none}
+#nabdSnow{position:fixed;inset:0;z-index:120;pointer-events:none} /* v183: الثلج فوق الشريط والأيقونات أيضاً */
 html.snow-on body::after{content:"";position:fixed;inset:0 0 auto 0;height:150px;z-index:54;pointer-events:none;
   background:radial-gradient(120% 100% at 50% -20%,rgba(214,236,255,.26),rgba(214,236,255,.08) 45%,transparent 72%)}
 html[data-theme="light"].snow-on body::after{background:radial-gradient(120% 100% at 50% -20%,rgba(120,170,215,.2),rgba(120,170,215,.06) 45%,transparent 72%)}

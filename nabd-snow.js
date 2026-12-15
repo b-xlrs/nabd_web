@@ -9,13 +9,13 @@
 
   var cv, ctx, W = 0, H = 0, dpr = 1, flakes = [], bursts = [], raf = 0, last = 0, wind = 0, windT = 0, sprites = {};
   var N = Math.min(9, Math.max(6, Math.round(innerWidth / 46))); // v182: ندف أنعم وأقل
-  var TINTS = ['255,255,255', '226,242,255', '255,247,226'];
+  var TINTS = ['255,255,255', '205,232,255', '168,205,238']; // v183: درجات مزرقّة لتظهر على الخلفية الفاتحة
 
   function crystal(size, tint) {            // بلورة سداسية الأذرع تُرسم مرة واحدة كصورة جاهزة
     var key = size + tint + dpr; if (sprites[key]) return sprites[key];
     var q = Math.max(2, Math.ceil(dpr)), c = document.createElement('canvas'), s = Math.ceil((size * 2 + 6) * q); c.width = c.height = s; c.dataset.q = q;
     var g = c.getContext('2d'); g.scale(q, q); g.translate(s / q / 2, s / q / 2); g.strokeStyle = 'rgba(' + tint + ',.95)'; g.lineCap = 'round';
-    g.shadowColor = 'rgba(190,225,255,.45)'; g.shadowBlur = size * .18; g.lineWidth = Math.max(.8, size / 11);
+    g.shadowColor = 'rgba(130,180,225,.75)'; g.shadowBlur = size * .3; g.lineWidth = Math.max(.8, size / 11);
     for (var i = 0; i < 6; i++) {
       g.save(); g.rotate(i * Math.PI / 3); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -size);
       g.moveTo(0, -size * .55); g.lineTo(size * .28, -size * .8); g.moveTo(0, -size * .55); g.lineTo(-size * .28, -size * .8);
@@ -37,7 +37,7 @@
     return {
       x: Math.random() * W, y: initial ? Math.random() * H : -20, r: size, crystal: isCrystal, tint: TINTS[(Math.random() * 3) | 0],
       vy: (far ? 11 : mid ? 19 : 27) + Math.random() * 12, sway: 5 + Math.random() * 13, ph: Math.random() * 6.28, fr: .4 + Math.random() * .9,
-      rot: Math.random() * 6.28, vr: (Math.random() - .5) * (isCrystal ? .55 : 0), a: far ? .3 : mid ? .46 : .62, tw: Math.random() * 6.28
+      rot: Math.random() * 6.28, vr: (Math.random() - .5) * (isCrystal ? .55 : 0), a: far ? .55 : mid ? .72 : .88, tw: Math.random() * 6.28
     };
   }
   function resize() {

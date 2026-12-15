@@ -91,3 +91,46 @@ html[data-theme="light"].snow-on .section-card,html[data-theme="light"].snow-on 
   .nx-ico::after,.bottom-link.active::after{animation:none!important;display:none!important}
   *,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 }
+
+/* ===== v183: ثلج ظاهر وتكدّس يغطي جزءاً من كل أيقونة ===== */
+html.snow-on body .bottom-nav::before{
+  background:
+    radial-gradient(ellipse 34px 11px at 8% 100%,#fff 58%,rgba(190,222,248,.95) 72%,transparent 80%),
+    radial-gradient(ellipse 46px 13px at 30% 100%,#fff 58%,rgba(190,222,248,.95) 72%,transparent 80%),
+    radial-gradient(ellipse 38px 11px at 53% 100%,#fff 58%,rgba(190,222,248,.95) 72%,transparent 80%),
+    radial-gradient(ellipse 48px 13px at 76% 100%,#fff 58%,rgba(190,222,248,.95) 72%,transparent 80%),
+    radial-gradient(ellipse 32px 10px at 94% 100%,#fff 58%,rgba(190,222,248,.95) 72%,transparent 80%)!important;
+  filter:drop-shadow(0 2px 2px rgba(120,175,220,.55))!important;
+}
+/* قبعة ثلج فوق أيقونات الشريط السفلي */
+html.snow-on body .bottom-nav .bottom-link i{position:relative!important;overflow:visible!important}
+html.snow-on body .bottom-nav .bottom-link i::before,
+html.snow-on body .bottom-nav .bottom-link:has(svg)::before{
+  content:""!important;position:absolute!important;z-index:3!important;pointer-events:none!important;
+  width:30px!important;height:13px!important;left:50%!important;transform:translateX(-50%)!important;
+  background:
+    radial-gradient(ellipse 13px 8px at 28% 100%,#fff 60%,rgba(190,222,248,.95) 78%,transparent 86%),
+    radial-gradient(ellipse 16px 10px at 62% 100%,#fff 60%,rgba(190,222,248,.95) 78%,transparent 86%),
+    radial-gradient(ellipse 11px 7px at 88% 100%,#fff 60%,rgba(190,222,248,.9) 78%,transparent 86%)!important;
+  filter:drop-shadow(0 1px 1px rgba(120,175,220,.6));
+}
+html.snow-on body .bottom-nav .bottom-link i::before{top:-7px!important}
+html.snow-on body .bottom-nav .bottom-link:has(svg)::before{top:1px!important}
+/* قبعة ثلج فوق أيقونات بطاقات الأقسام بكل التطبيق */
+html.snow-on .nx-ico,html.snow-on .service-icon,html.snow-on .study-card-icon,html.snow-on .journey-card-icon,
+html.snow-on .home-tool-icon,html.snow-on .reference-card-icon,html.snow-on .tool-head-icon,html.snow-on .setting-icon,
+html.snow-on .intensive-icon,html.snow-on .premium-card-icon,html.snow-on .university-card-icon,html.snow-on .nx-exam-ico{
+  position:relative!important;overflow:visible!important;
+}
+html.snow-on .nx-ico::before,html.snow-on .service-icon::before,html.snow-on .study-card-icon::before,
+html.snow-on .journey-card-icon::before,html.snow-on .home-tool-icon::before,html.snow-on .reference-card-icon::before,
+html.snow-on .tool-head-icon::before,html.snow-on .setting-icon::before,html.snow-on .intensive-icon::before,
+html.snow-on .premium-card-icon::before,html.snow-on .university-card-icon::before,html.snow-on .nx-exam-ico::before{
+  content:""!important;position:absolute!important;z-index:3!important;pointer-events:none!important;
+  top:-7px!important;left:50%!important;transform:translateX(-50%)!important;width:112%!important;min-width:30px!important;height:15px!important;
+  background:
+    radial-gradient(ellipse 15px 9px at 24% 100%,#fff 60%,rgba(190,222,248,.95) 78%,transparent 86%),
+    radial-gradient(ellipse 19px 12px at 55% 100%,#fff 60%,rgba(190,222,248,.95) 78%,transparent 86%),
+    radial-gradient(ellipse 14px 8px at 84% 100%,#fff 60%,rgba(190,222,248,.9) 78%,transparent 86%)!important;
+  filter:drop-shadow(0 1px 1px rgba(120,175,220,.55));
+}
