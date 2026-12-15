@@ -18,12 +18,12 @@
       inner.textContent = i % 3 === 0 ? '❅' : '❄';
       var size = 11 + Math.random() * 13;
       flake.style.left = (Math.random() * 100) + 'vw';
-      flake.style.animationDuration = (8 + Math.random() * 7) + 's';
-      flake.style.animationDelay = (-Math.random() * 14) + 's';
+      flake.style.setProperty('--fall', (8 + Math.random() * 7) + 's');
+      flake.style.setProperty('--delay', (-Math.random() * 14) + 's');
       inner.style.fontSize = size + 'px';
       inner.style.opacity = String(.68 + Math.random() * .32);
-      inner.style.animationDuration = (2.2 + Math.random() * 2.4) + 's';
-      inner.style.animationDelay = (-Math.random() * 3) + 's';
+      inner.style.setProperty('--sway', (2.2 + Math.random() * 2.4) + 's');
+      inner.style.setProperty('--sdelay', (-Math.random() * 3) + 's');
       flake.appendChild(inner);
       layer.appendChild(flake);
     }

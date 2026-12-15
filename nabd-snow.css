@@ -1,10 +1,17 @@
 /* ثلج متساقط واضح + صقيع على الأطراف */
 #nabdSnow{position:fixed;inset:0;z-index:120;pointer-events:none;overflow:hidden}
-.nabd-flake{position:absolute;top:-34px;will-change:transform;animation:nabd-snow-fall linear infinite}
-.nabd-flake i{display:block;font-style:normal;line-height:1;color:#fff;text-shadow:0 1px 3px rgba(110,170,220,.9),0 0 7px rgba(190,225,255,.85);animation:nabd-snow-sway ease-in-out infinite alternate}
+.nabd-flake{position:absolute;top:-34px;will-change:transform;animation:nabd-snow-fall var(--fall,11s) linear var(--delay,0s) infinite}
+.nabd-flake i{display:block;font-style:normal;line-height:1;color:#fff;text-shadow:0 1px 3px rgba(110,170,220,.9),0 0 7px rgba(190,225,255,.85);animation:nabd-snow-sway var(--sway,3s) ease-in-out var(--sdelay,0s) infinite alternate}
 @keyframes nabd-snow-fall{to{transform:translateY(112vh)}}
 @keyframes nabd-snow-sway{from{transform:translateX(-13px) rotate(-28deg)}to{transform:translateX(13px) rotate(28deg)}}
 html.snow-on body::after{content:"";position:fixed;inset:0 0 auto 0;height:150px;z-index:54;pointer-events:none;background:radial-gradient(120% 100% at 50% -20%,rgba(214,236,255,.26),rgba(214,236,255,.08) 45%,transparent 72%)}
 html[data-theme="light"].snow-on body::after{background:radial-gradient(120% 100% at 50% -20%,rgba(120,170,215,.2),rgba(120,170,215,.06) 45%,transparent 72%)}
 html.snow-on .hx-hero,html.snow-on .nx-core,html.snow-on .nx-grid>.nx-tile,html.snow-on .nx-slide,html.snow-on .nx-lb{box-shadow:inset 0 1px 0 rgba(226,242,255,.28),0 10px 24px -14px rgba(0,0,0,.6)}
 html.snow-on body .bottom-nav{box-shadow:inset 0 1px 0 rgba(226,242,255,.35),0 12px 30px -10px rgba(0,0,0,.55)!important}
+
+/* الثلج يبقى ظاهراً حتى لو الجهاز مضبوط على تقليل الحركة؛ مفتاح الإعدادات هو المتحكم */
+@media (prefers-reduced-motion:reduce){
+  #nabdSnow{display:block!important}
+  .nabd-flake{animation:nabd-snow-fall var(--fall,11s) linear var(--delay,0s) infinite!important}
+  .nabd-flake i{animation:nabd-snow-sway var(--sway,3s) ease-in-out var(--sdelay,0s) infinite alternate!important}
+}

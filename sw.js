@@ -1,4 +1,4 @@
-const CACHE_VERSION = '2026-12-16-snow-dom-restored-v186';
+const CACHE_VERSION = '2026-12-16-snow-reduced-motion-fix-v187';
 const STATIC_CACHE = `nabd-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `nabd-runtime-${CACHE_VERSION}`;
 
