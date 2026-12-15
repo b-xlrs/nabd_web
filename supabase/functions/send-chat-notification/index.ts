@@ -7,7 +7,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "authorization, content-type, apikey",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-api-version",
 };
 const json = (payload: Record<string, unknown>, status = 200) =>
   new Response(JSON.stringify(payload), {
@@ -58,9 +58,11 @@ Deno.serve(async (req) => {
 
   let recipients: string[] = [];
   let title = "نبض التفوق";
+  let collapseId = "nabd-notification";
 
   if (kind === "private" && threadId) {
     title = "رسالة خاصة جديدة — نبض التفوق";
+    collapseId = `nabd-private-${threadId}`.slice(0, 64);
     const { data } = await admin
       .from("private_chat_threads")
       .select("user_a,user_b")
@@ -72,6 +74,7 @@ Deno.serve(async (req) => {
     }
   } else if (kind === "public") {
     title = "رسالة جديدة في الدردشة العامة";
+    collapseId = "nabd-public";
     const ids: string[] = [];
 
     // Devices that already synced a OneSignal subscription.
@@ -98,6 +101,7 @@ Deno.serve(async (req) => {
     recipients = uniqueIds(ids).filter((id) => id !== user.id);
   } else if (kind === "support") {
     title = "رسالة دعم جديدة من طالب";
+    collapseId = `nabd-support-${user.id}`.slice(0, 64);
     const { data } = await admin
       .from("admin_users")
       .select("user_id")
@@ -106,6 +110,7 @@ Deno.serve(async (req) => {
       .filter((id) => id !== user.id);
   } else if (kind === "support_reply" && threadId) {
     title = "رد جديد من الدعم — نبض التفوق";
+    collapseId = `nabd-support-reply-${threadId}`.slice(0, 64);
     const { data: adminRecord } = await admin
       .from("admin_users")
       .select("user_id,is_active")
@@ -146,6 +151,11 @@ Deno.serve(async (req) => {
         headings: { en: title, ar: title },
         contents: { en: body, ar: body },
         android_channel_id: "nabd_chat",
+        collapse_id: collapseId,
+        android_group: collapseId,
+        thread_id: collapseId,
+        small_icon: "notification_icon",
+        large_icon: "https://b-xlrs.github.io/nabd_web/assets/icons/nabd-logo.png",
         priority: 10,
         ttl: 86400,
         data: { kind, thread_id: threadId },
@@ -162,6 +172,13 @@ Deno.serve(async (req) => {
     });
   }
 
+  console.log(JSON.stringify({
+    event: "send-chat-notification",
+    kind,
+    recipients: recipients.length,
+    push_sent: sent,
+    onesignal: results,
+  }));
   return json({
     push_sent: sent,
     recipients: recipients.length,

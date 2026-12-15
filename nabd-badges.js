@@ -59,9 +59,9 @@
   /* ===== إشعارات الجوال لرسائل الدردشة الخاصة والعامة ===== */
   const NP = 'nabd_notif_private', NG = 'nabd_notif_public';
   const notifOn = k => get(k) !== '0';
-  async function showNotif(title, body, tag) {
+  async function showNotif(title, body, tag, groupKey) {
     try {
-      if (window.NabdAndroid?.notify) { window.NabdAndroid.notify(title, String(body || '').slice(0, 160)); return; }
+      if (window.NabdAndroid?.notify) { window.NabdAndroid.notify(title, String(body || '').slice(0, 160), groupKey || tag || 'nabd-notification'); return; }
       if (!('Notification' in window) || Notification.permission !== 'granted') return;
       const opts = { body: String(body || '').slice(0, 120) || 'رسالة جديدة', icon: 'assets/icons/icon-192.png', badge: 'assets/icons/icon-192.png', tag, renotify: true, dir: 'rtl', lang: 'ar', data: { url: 'chat.html' } };
       const reg = await navigator.serviceWorker?.getRegistration();
@@ -74,7 +74,7 @@
     if (kind === 'private' && !notifOn(NP)) return;
     if (kind === 'public' && !notifOn(NG)) return;
     if (page() === 'chat' && !document.hidden) return; // داخل الدردشة: لا إشعار
-    showNotif(kind === 'private' ? 'رسالة خاصة جديدة — نبض التفوق' : 'رسالة جديدة في الدردشة العامة', row.body, 'nabd-chat-' + kind);
+    showNotif(kind === 'private' ? 'رسالة خاصة جديدة — نبض التفوق' : 'رسالة جديدة في الدردشة العامة', row.body, 'nabd-chat-' + kind, kind === 'private' ? ('nabd-private-' + (row.thread_id || row.sender_id || 'chat')) : 'nabd-public');
   };
   window.nabdNotif = {
     get: () => ({ private: notifOn(NP), public: notifOn(NG), permission: ('Notification' in window ? Notification.permission : 'unsupported') }),
