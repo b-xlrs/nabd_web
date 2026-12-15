@@ -56,14 +56,14 @@
       // صفحات الشريط السفلي: تُحمَّل كاملة في الخلفية عند أول لمس، فيصبح الانتقال لحظياً
       // صفحة "حسابي" تُجهَّز فوراً (eager) لأنها الأثقل، والبقية عند اللمس.
       // لا prerender: تشغيل صفحات كاملة بالخلفية كان يثقل الجهاز ويسبب بطء الانتقال. نكتفي بجلب HTML مسبقاً لصفحات الشريط السفلي.
-      const rules = { prefetch: nav.length ? [{ source: 'list', urls: nav, eagerness: 'eager' }] : [], prerender: nav.length ? [{ source: 'list', urls: nav, eagerness: 'moderate' }] : [] };
+      const rules = { prefetch: nav.length ? [{ source: 'list', urls: nav, eagerness: 'moderate' }] : [] }; // v182: بلا prerender وبلا جلب فوري؛ تشغيل صفحات كاملة بالخلفية كان يعلّق التطبيق
       const script = document.createElement('script');
       script.type = 'speculationrules';
       script.id = 'nabd-speculation';
       script.textContent = JSON.stringify(rules);
       document.head.appendChild(script);
     } else {
-      [...nav, ...rest].slice(0, 5).forEach(href => {
+      [].forEach(href => { // v182: الجلب عند اللمس فقط عبر nabd-transition.js
         const link = document.createElement('link');
         link.rel = 'prefetch'; link.as = 'document'; link.href = href;
         document.head.appendChild(link);

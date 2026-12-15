@@ -8,8 +8,6 @@
   addEventListener('pagereveal', e => { try { const from = navigation.activation?.from?.url; document.documentElement.dataset.fx = from ? dirOf(from, location.href) : ''; } catch { /* تجاهل */ } });
   document.addEventListener('click', e => {
     const a = e.target.closest && e.target.closest('a[href]');
-    const nav = e.target.closest && e.target.closest('.bottom-nav .bottom-link');
-    if (nav) { const r = nav.getBoundingClientRect(), s = document.createElement('span'); const d = Math.max(r.width, r.height); s.className = 'fx-ripple'; s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`; nav.appendChild(s); setTimeout(() => s.remove(), 600); }
     if (!a || e.defaultPrevented || a.target === '_blank' || e.metaKey || e.ctrlKey) return;
     const u = new URL(a.href, location.href); if (u.origin !== location.origin || (u.pathname === location.pathname && u.hash)) return;
   }, true);
@@ -18,7 +16,5 @@
   const prefetch = href => { try { const u = new URL(href, location.href); if (u.origin !== location.origin || pf.has(u.pathname) || u.pathname === location.pathname || !/\.html$|\/$/.test(u.pathname)) return; pf.add(u.pathname); const l = document.createElement('link'); l.rel = 'prefetch'; l.href = u.pathname; document.head.appendChild(l); } catch { /* تجاهل */ } };
   const hint = e => { const a = e.target.closest && e.target.closest('a[href]'); if (a) prefetch(a.href); };
   document.addEventListener('touchstart', hint, { passive: true, capture: true });
-  document.addEventListener('mouseover', hint, { passive: true, capture: true });
-  const idle = window.requestIdleCallback || (f => setTimeout(f, 1200));
-  idle(() => ['index.html', 'news.html', 'chat.html', 'profile.html'].forEach(prefetch), { timeout: 3000 });
+  // v182: بلا جلب خامل لصفحات كاملة؛ كان ينافس الصفحة الحالية ويسبب تعليقاً
 })();

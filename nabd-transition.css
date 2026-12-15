@@ -17,3 +17,77 @@ html[data-fx="prev"]::view-transition-old(root),html[data-fx="prev"]::view-trans
   animation:nabdFadeOnly .14s ease-out both!important;
 }
 @keyframes nabdFadeOnly{from{opacity:.4}to{opacity:1}}
+
+/* ===== v182: شريط تنقل موحّد لكل الأقسام + ثلج مكدّس + سلاسة ===== */
+:root{--nabd-nav-bg:rgba(9,42,30,.97);--nabd-nav-line:rgba(120,225,180,.2);--nabd-nav-muted:#9fd8bf;--nabd-nav-active:linear-gradient(140deg,#37c98d,#1f9d6c)}
+html[data-theme="light"]{--nabd-nav-bg:rgba(255,255,255,.97);--nabd-nav-line:rgba(31,133,92,.16);--nabd-nav-muted:#5b8572}
+body .bottom-nav{
+  position:fixed!important;inset:auto 10px calc(8px + env(safe-area-inset-bottom)) 10px!important;z-index:100!important;
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;
+  width:auto!important;max-width:620px!important;min-height:64px!important;height:64px!important;margin-inline:auto!important;
+  padding:6px!important;overflow:visible!important;border:1px solid var(--nabd-nav-line)!important;border-radius:22px!important;
+  background:var(--nabd-nav-bg)!important;box-shadow:0 14px 34px rgba(4,26,18,.28)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;contain:layout style;
+}
+body .bottom-nav .bottom-link,body .bottom-nav>a,body .bottom-nav>button{
+  position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:3px!important;width:auto!important;height:52px!important;min-height:52px!important;margin:0!important;padding:4px 2px!important;
+  border:0!important;border-radius:16px!important;background:transparent!important;box-shadow:none!important;transform:none!important;
+  color:var(--nabd-nav-muted)!important;font-size:10px!important;font-weight:700!important;line-height:1.15!important;
+  text-decoration:none!important;overflow:hidden!important;white-space:nowrap!important;-webkit-tap-highlight-color:transparent;
+}
+body .bottom-nav .bottom-link i,body .bottom-nav>a i,body .bottom-nav>button i{
+  display:grid!important;place-items:center!important;width:26px!important;height:24px!important;margin:0!important;
+  border:0!important;border-radius:0!important;background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;
+  -webkit-text-fill-color:currentColor!important;color:currentColor!important;font-size:19px!important;line-height:1!important;
+  filter:none!important;box-shadow:none!important;transform:none!important;animation:none!important;
+}
+body .bottom-nav .bottom-link svg,body .bottom-nav>a svg{width:22px!important;height:22px!important;flex:none!important;color:currentColor!important}
+body .bottom-nav .bottom-link span,body .bottom-nav>a span,body .bottom-nav>button span{
+  position:static!important;display:block!important;max-width:100%!important;margin:0!important;overflow:hidden!important;
+  text-overflow:ellipsis!important;white-space:nowrap!important;color:currentColor!important;font-size:10px!important;line-height:1.15!important;opacity:1!important;
+}
+body .bottom-nav .bottom-link.active,body .bottom-nav>a.active,body .bottom-nav>button.active{
+  background:var(--nabd-nav-active)!important;color:#fff!important;box-shadow:0 8px 18px rgba(31,157,108,.32)!important;
+}
+body .bottom-nav .bottom-link.active i,body .bottom-nav>a.active i{color:#fff!important;-webkit-text-fill-color:#fff!important}
+body .bottom-nav .bottom-link.active::after{display:none!important;content:none!important}
+body .bottom-nav .bottom-link:active,body .bottom-nav>a:active{transform:scale(.96)!important}
+body .bottom-nav .badge{position:absolute!important;top:3px!important;inset-inline-start:calc(50% + 7px)!important}
+body:not([data-page="chat"]) .app{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+body[data-page="chat"] .list-pane .scroll{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
+@media(max-width:370px){body .bottom-nav{inset-inline:6px!important;gap:2px!important;padding:5px!important}body .bottom-nav .bottom-link span{font-size:9px!important}}
+
+/* ثلج مكدّس بسيط فوق الشريط وبطاقات الأقسام */
+html.snow-on body .bottom-nav::before{
+  content:""!important;position:absolute!important;top:-8px!important;inset-inline:16px!important;height:15px!important;z-index:2!important;pointer-events:none!important;
+  background:
+    radial-gradient(ellipse 34px 11px at 8% 100%,rgba(255,255,255,.98) 62%,transparent 72%),
+    radial-gradient(ellipse 46px 13px at 30% 100%,rgba(244,251,255,.96) 62%,transparent 72%),
+    radial-gradient(ellipse 38px 11px at 53% 100%,rgba(255,255,255,.98) 62%,transparent 72%),
+    radial-gradient(ellipse 48px 13px at 76% 100%,rgba(240,249,255,.95) 62%,transparent 72%),
+    radial-gradient(ellipse 32px 10px at 94% 100%,rgba(255,255,255,.97) 62%,transparent 72%)!important;
+  filter:drop-shadow(0 1px 1px rgba(160,205,235,.35));
+}
+html.snow-on .nx-tile,html.snow-on .nx-core,html.snow-on .nx-slide,html.snow-on .hx-hero,
+html.snow-on .study-card,html.snow-on .section-card,html.snow-on .service-card,html.snow-on .journey-card,
+html.snow-on .home-tool-card,html.snow-on .test-card,html.snow-on .library-card,html.snow-on .university-card,
+html.snow-on .curriculum-resource-card,html.snow-on .educational-site-card,html.snow-on .saved-item-card,
+html.snow-on .notification-card,html.snow-on .panel{
+  border-top:2px solid rgba(226,243,255,.75)!important;
+  box-shadow:inset 0 6px 0 -3px rgba(255,255,255,.85),inset 0 13px 15px -11px rgba(214,238,255,.9),0 10px 24px -16px rgba(4,26,18,.45)!important;
+}
+html[data-theme="light"].snow-on .nx-tile,html[data-theme="light"].snow-on .study-card,
+html[data-theme="light"].snow-on .section-card,html[data-theme="light"].snow-on .panel{
+  border-top-color:rgba(165,210,240,.8)!important;
+  box-shadow:inset 0 6px 0 -3px rgba(255,255,255,.95),inset 0 13px 15px -11px rgba(190,225,250,.95),0 10px 24px -18px rgba(20,70,50,.35)!important;
+}
+
+/* سلاسة: إيقاف المؤثرات اللانهائية والضبابية على الجوال */
+@media (pointer:coarse){
+  html{scroll-behavior:auto!important}
+  body{animation:none!important}
+  .nx-tile,.st-row,.st-admin,.nm-reveal{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}
+  .nx-ico::after,.bottom-link.active::after{animation:none!important;display:none!important}
+  *,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}

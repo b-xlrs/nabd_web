@@ -8,14 +8,14 @@
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) on = false;
 
   var cv, ctx, W = 0, H = 0, dpr = 1, flakes = [], bursts = [], raf = 0, last = 0, wind = 0, windT = 0, sprites = {};
-  var N = Math.min(12, Math.max(7, Math.round(innerWidth / 34))); // v170: ندف أقل لسلاسة التنقل
+  var N = Math.min(9, Math.max(6, Math.round(innerWidth / 46))); // v182: ندف أنعم وأقل
   var TINTS = ['255,255,255', '226,242,255', '255,247,226'];
 
   function crystal(size, tint) {            // بلورة سداسية الأذرع تُرسم مرة واحدة كصورة جاهزة
     var key = size + tint + dpr; if (sprites[key]) return sprites[key];
     var q = Math.max(2, Math.ceil(dpr)), c = document.createElement('canvas'), s = Math.ceil((size * 2 + 6) * q); c.width = c.height = s; c.dataset.q = q;
     var g = c.getContext('2d'); g.scale(q, q); g.translate(s / q / 2, s / q / 2); g.strokeStyle = 'rgba(' + tint + ',.95)'; g.lineCap = 'round';
-    g.shadowColor = 'rgba(190,225,255,.9)'; g.shadowBlur = size * .35; g.lineWidth = Math.max(1.1, size / 8);
+    g.shadowColor = 'rgba(190,225,255,.45)'; g.shadowBlur = size * .18; g.lineWidth = Math.max(.8, size / 11);
     for (var i = 0; i < 6; i++) {
       g.save(); g.rotate(i * Math.PI / 3); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -size);
       g.moveTo(0, -size * .55); g.lineTo(size * .28, -size * .8); g.moveTo(0, -size * .55); g.lineTo(-size * .28, -size * .8);
@@ -33,27 +33,28 @@
   function make(initial) {
     var layer = Math.random(), far = layer < .5, mid = layer >= .5 && layer < .85;
     var isCrystal = true;
-    var size = far ? 5 + Math.random() * 2 : mid ? 8 + Math.random() * 3 : 12 + Math.random() * 7; size = Math.round(size);
+    var size = far ? 3 + Math.random() * 2 : mid ? 5 + Math.random() * 2.5 : 8 + Math.random() * 3.5; size = Math.round(size);
     return {
       x: Math.random() * W, y: initial ? Math.random() * H : -20, r: size, crystal: isCrystal, tint: TINTS[(Math.random() * 3) | 0],
-      vy: (far ? 18 : mid ? 32 : 46) + Math.random() * 22, sway: 8 + Math.random() * 22, ph: Math.random() * 6.28, fr: .4 + Math.random() * .9,
-      rot: Math.random() * 6.28, vr: (Math.random() - .5) * (isCrystal ? 1.2 : 0), a: far ? .55 : mid ? .8 : .92, tw: Math.random() * 6.28
+      vy: (far ? 11 : mid ? 19 : 27) + Math.random() * 12, sway: 5 + Math.random() * 13, ph: Math.random() * 6.28, fr: .4 + Math.random() * .9,
+      rot: Math.random() * 6.28, vr: (Math.random() - .5) * (isCrystal ? .55 : 0), a: far ? .3 : mid ? .46 : .62, tw: Math.random() * 6.28
     };
   }
   function resize() {
-    dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    dpr = Math.min(1.25, window.devicePixelRatio || 1); // v182: رسم أخف على الجوال W = innerWidth; H = innerHeight;
     cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   function burst(x, y) {
     if (bursts.length > 40) return;
-    for (var i = 0; i < 9; i++) {
-      var a = (i / 9) * 6.283 + Math.random() * .5, sp = 60 + Math.random() * 90;
+    for (var i = 0; i < 5; i++) {
+      var a = (i / 5) * 6.283 + Math.random() * .5, sp = 34 + Math.random() * 48;
       bursts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30, r: 4 + Math.random() * 4, life: 0, max: .7 + Math.random() * .4, rot: Math.random() * 6.28, vr: (Math.random() - .5) * 5, tint: TINTS[(Math.random() * 3) | 0] });
     }
   }
   function frame(t) {
     raf = requestAnimationFrame(frame);
-    var dt = Math.min(.05, (t - last) / 1000 || .016); last = t;
+    if (t - last < 33) return; // v182: ~30 إطاراً تكفي للثلج وتترك المعالج للتنقل
+    var dt = Math.min(.06, (t - last) / 1000 || .033); last = t;
     ctx.clearRect(0, 0, W, H);
     windT += dt; wind = Math.sin(windT * .25) * 14 + Math.sin(windT * .09) * 8;
     for (var i = 0; i < flakes.length; i++) {
