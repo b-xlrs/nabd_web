@@ -46,6 +46,16 @@
         <div class="xc-tabs" role="tablist" aria-label="اختيار الامتحان"><button class="xc-tab active" data-exam="bac" role="tab" aria-selected="true"><i class="fa-solid fa-graduation-cap"></i> بكالوريا</button><button class="xc-tab" data-exam="nine" role="tab" aria-selected="false"><i class="fa-solid fa-book-open"></i> تاسع</button></div>
         <div class="xc-card"><canvas id="xcCanvas" width="1536" height="1024" role="img" aria-label="العدد التنازلي للامتحانات"></canvas></div>
         <div class="xc-actions"><button class="xc-share" id="xcShare" type="button"><i class="fa-solid fa-share-nodes"></i><span>مشاركة الكرت كصورة</span></button><button class="xc-save" id="xcSave" type="button" aria-label="حفظ الصورة"><i class="fa-solid fa-download"></i><span>حفظ</span></button></div>
+        <section class="xc-notify" aria-label="إشعار ثابت واختصار عداد الامتحانات">
+          <div class="xc-notify-head"><i class="fa-solid fa-bell"></i><div><b>إشعار ثابت بعدّاد الامتحان</b><small>يظهر بلوحة إشعارات الجوال ويتحدث تلقائياً، مع اختصار للشاشة الرئيسية.</small></div></div>
+          <div class="xc-notify-options" role="group" aria-label="اختيار الإشعار الثابت">
+            <button type="button" data-exam-notify="bac"><i class="fa-solid fa-graduation-cap"></i> بكالوريا</button>
+            <button type="button" data-exam-notify="nine"><i class="fa-solid fa-book-open"></i> تاسع</button>
+            <button type="button" data-exam-notify="off"><i class="fa-solid fa-bell-slash"></i> إيقاف</button>
+          </div>
+          <button class="xc-widget" id="xcWidget" type="button"><i class="fa-solid fa-table-cells-large"></i><span>إضافة اختصار العدّاد للشاشة الرئيسية</span></button>
+          <p class="xc-notify-state" id="xcNotifyState"></p>
+        </section>
         <p class="xc-hint"><i class="fa-brands fa-google-play"></i> تُرفق مع الصورة نبذة عن التطبيق ورابط التحميل من Google Play.</p>
       </section>
     </main></div>

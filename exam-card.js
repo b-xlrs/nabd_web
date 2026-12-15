@@ -184,9 +184,50 @@
       const r = await fetch(`${url}/rest/v1/rpc/get_exam_dates`, { method: 'POST', headers: { apikey: anon, Authorization: `Bearer ${anon}`, 'Content-Type': 'application/json' }, body: '{}' });
       if (!r.ok) return; const rows = await r.json(); if (!Array.isArray(rows)) return;
       const map = {}; rows.forEach(row => { if (row?.key && row?.target) map[row.key] = row.target; });
-      localStorage.setItem('nabd_exam_dates', JSON.stringify(map)); localStorage.setItem('nabd_exam_dates_at', String(Date.now())); draw();
+      localStorage.setItem('nabd_exam_dates', JSON.stringify(map)); localStorage.setItem('nabd_exam_dates_at', String(Date.now())); draw(); applyExamNotification(false);
     } catch { /* تجاهل */ }
   })();
+
+
+  /* ---------- إشعار ثابت واختصار الشاشة الرئيسية ---------- */
+  const NOTIFY_KEY = 'nabd_exam_notify_mode';
+  let notifyMode = 'off';
+  try { const savedMode = localStorage.getItem(NOTIFY_KEY); if (savedMode === 'bac' || savedMode === 'nine') notifyMode = savedMode; } catch { /* تجاهل */ }
+  function notifyDetails(info) {
+    const dt = new Date(info.target);
+    return `${dt.getDate()} ${MONTHS[dt.getMonth()]} ${dt.getFullYear()} • ${info.official ? 'الموعد المعتمد من إدارة المنصة' : 'وقت تقريبي، الموعد الرسمي لم يحدد بعد'} • منصة نبض التفوق التعليمية`;
+  }
+  function applyExamNotification(showToast) {
+    document.querySelectorAll('[data-exam-notify]').forEach(b => b.classList.toggle('active', b.dataset.examNotify === notifyMode));
+    const state = $('#xcNotifyState');
+    if (notifyMode === 'off') {
+      try { window.NabdAndroid?.clearExamCountdown?.(); } catch { /* تجاهل */ }
+      if (state) state.textContent = 'الإشعار الثابت متوقف.';
+      if (showToast) toast('تم إيقاف الإشعار الثابت.');
+      return;
+    }
+    const info = examInfo(notifyMode);
+    const title = `العدد التنازلي لامتحانات ${info.name} (دورة ${new Date(info.target).getFullYear()})`;
+    let sent = false;
+    try { sent = !!window.NabdAndroid?.setExamCountdown?.(notifyMode, title, info.target, notifyDetails(info)); } catch { sent = false; }
+    if (state) state.textContent = sent
+      ? `الإشعار الثابت مفعّل لامتحانات ${info.name}. اسحب لوحة الإشعارات لتشوفه.`
+      : 'اختيارك محفوظ، وبيتفعل الإشعار داخل تطبيق نبض التفوق على الجوال.';
+    if (showToast) toast(sent ? 'تم تفعيل الإشعار الثابت.' : 'افتح التطبيق على الجوال لتفعيل الإشعار الثابت.');
+  }
+  document.querySelectorAll('[data-exam-notify]').forEach(b => b.addEventListener('click', () => {
+    notifyMode = b.dataset.examNotify;
+    try { localStorage.setItem(NOTIFY_KEY, notifyMode); } catch { /* تجاهل */ }
+    if (notifyMode !== 'off') setTab(notifyMode);
+    applyExamNotification(true);
+  }));
+  $('#xcWidget')?.addEventListener('click', () => {
+    if (notifyMode === 'off') { notifyMode = active; try { localStorage.setItem(NOTIFY_KEY, notifyMode); } catch { /* تجاهل */ } applyExamNotification(false); }
+    let ok = false;
+    try { ok = !!window.NabdAndroid?.requestExamWidget?.(); } catch { ok = false; }
+    toast(ok ? 'وافق على إضافة الاختصار للشاشة الرئيسية.' : 'إذا ما ظهر طلب الإضافة، ضيف ودجت «عداد الامتحانات» من ودجتات الشاشة الرئيسية.');
+  });
+  applyExamNotification(false);
 
   setTab(active);
   if (document.fonts?.load) document.fonts.load(`800 40px ${FONT}`).then(() => draw()).catch(() => {});
