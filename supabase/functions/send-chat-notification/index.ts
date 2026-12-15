@@ -56,13 +56,32 @@ Deno.serve(async (req) => {
   const body = String(payload.body || "").slice(0, 200) || "رسالة جديدة";
   const threadId = payload.thread_id ? String(payload.thread_id) : null;
 
+  let senderName = "طالب";
+  try {
+    const { data: profile } = await admin
+      .from("student_profiles")
+      .select("first_name,father_name,family_name")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    const profileName = [profile?.first_name, profile?.father_name, profile?.family_name]
+      .map((part) => String(part || "").trim())
+      .filter(Boolean)
+      .join(" ");
+    const metadataName = String(
+      user.user_metadata?.full_name || user.user_metadata?.name || "",
+    ).trim();
+    senderName = profileName || metadataName || senderName;
+  } catch {
+    // Keep the generic sender label if the profile lookup fails.
+  }
+
   let recipients: string[] = [];
   let title = "نبض التفوق";
-  let collapseId = "nabd-notification";
+  let groupKey = "nabd-notification";
 
   if (kind === "private" && threadId) {
-    title = "رسالة خاصة جديدة — نبض التفوق";
-    collapseId = `nabd-private-${threadId}`.slice(0, 64);
+    title = `${senderName} — رسالة خاصة`;
+    groupKey = `nabd-private-${threadId}`.slice(0, 64);
     const { data } = await admin
       .from("private_chat_threads")
       .select("user_a,user_b")
@@ -73,8 +92,8 @@ Deno.serve(async (req) => {
       if (other && other !== user.id) recipients = [other];
     }
   } else if (kind === "public") {
-    title = "رسالة جديدة في الدردشة العامة";
-    collapseId = "nabd-public";
+    title = `الدردشة العامة — ${senderName}`;
+    groupKey = "nabd-public";
     const ids: string[] = [];
 
     // Devices that already synced a OneSignal subscription.
@@ -100,17 +119,36 @@ Deno.serve(async (req) => {
 
     recipients = uniqueIds(ids).filter((id) => id !== user.id);
   } else if (kind === "support") {
-    title = "رسالة دعم جديدة من طالب";
-    collapseId = `nabd-support-${user.id}`.slice(0, 64);
+    title = `مساعدة ودعم — ${senderName}`;
+    groupKey = `nabd-support-${user.id}`.slice(0, 64);
     const { data } = await admin
       .from("admin_users")
       .select("user_id")
       .eq("is_active", true);
-    recipients = uniqueIds((data || []).map((row: { user_id: string }) => row.user_id))
-      .filter((id) => id !== user.id);
+    const ids = (data || []).map((row: { user_id: string }) => row.user_id);
+
+    // Always include the named admin account, even if its admin_users row
+    // is missing or inactive.
+    for (let page = 1; page <= 5; page += 1) {
+      const { data: usersData, error } = await admin.auth.admin.listUsers({
+        page,
+        perPage: 1000,
+      });
+      if (error || !usersData?.users?.length) break;
+      const namedAdmin = usersData.users.find(
+        (account) => String(account.email || "").toLowerCase() === "aaaaaaaa@gmail.com",
+      );
+      if (namedAdmin) {
+        ids.push(namedAdmin.id);
+        break;
+      }
+      if (usersData.users.length < 1000) break;
+    }
+
+    recipients = uniqueIds(ids).filter((id) => id !== user.id);
   } else if (kind === "support_reply" && threadId) {
-    title = "رد جديد من الدعم — نبض التفوق";
-    collapseId = `nabd-support-reply-${threadId}`.slice(0, 64);
+    title = "رد من المساعدة والدعم — نبض التفوق";
+    groupKey = `nabd-support-reply-${threadId}`.slice(0, 64);
     const { data: adminRecord } = await admin
       .from("admin_users")
       .select("user_id,is_active")
@@ -150,10 +188,8 @@ Deno.serve(async (req) => {
         include_aliases: { external_id: chunk },
         headings: { en: title, ar: title },
         contents: { en: body, ar: body },
-        android_channel_id: "nabd_chat",
-        collapse_id: collapseId,
-        android_group: collapseId,
-        thread_id: collapseId,
+        android_group: groupKey,
+        thread_id: groupKey,
         small_icon: "notification_icon",
         large_icon: "https://b-xlrs.github.io/nabd_web/assets/icons/nabd-logo.png",
         priority: 10,
@@ -175,6 +211,7 @@ Deno.serve(async (req) => {
   console.log(JSON.stringify({
     event: "send-chat-notification",
     kind,
+    group: groupKey,
     recipients: recipients.length,
     push_sent: sent,
     onesignal: results,

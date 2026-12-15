@@ -61,7 +61,7 @@
   const notifOn = k => get(k) !== '0';
   async function showNotif(title, body, tag, groupKey) {
     try {
-      if (window.NabdAndroid?.notify) { window.NabdAndroid.notify(title, String(body || '').slice(0, 160), groupKey || tag || 'nabd-notification'); return; }
+      if (window.NabdAndroid?.notify) return; // Android: OneSignal push handles open/background/closed with expandable grouping.
       if (!('Notification' in window) || Notification.permission !== 'granted') return;
       const opts = { body: String(body || '').slice(0, 120) || 'رسالة جديدة', icon: 'assets/icons/icon-192.png', badge: 'assets/icons/icon-192.png', tag, renotify: true, dir: 'rtl', lang: 'ar', data: { url: 'chat.html' } };
       const reg = await navigator.serviceWorker?.getRegistration();
@@ -69,12 +69,21 @@
       else new Notification(title, opts);
     } catch { /* تجاهل */ }
   }
-  const maybeNotify = (kind, row) => {
+  const senderNames = new Map();
+  const maybeNotify = async (kind, row) => {
     if (!row || row.sender_id === uid || row.deleted_at) return;
     if (kind === 'private' && !notifOn(NP)) return;
     if (kind === 'public' && !notifOn(NG)) return;
     if (page() === 'chat' && !document.hidden) return; // داخل الدردشة: لا إشعار
-    showNotif(kind === 'private' ? 'رسالة خاصة جديدة — نبض التفوق' : 'رسالة جديدة في الدردشة العامة', row.body, 'nabd-chat-' + kind, kind === 'private' ? ('nabd-private-' + (row.thread_id || row.sender_id || 'chat')) : 'nabd-public');
+    let senderName = senderNames.get(row.sender_id) || '';
+    if (!senderName) {
+      try {
+        const { data } = await client().from('student_profiles').select('first_name,father_name,family_name').eq('user_id', row.sender_id).maybeSingle();
+        senderName = [data?.first_name, data?.father_name, data?.family_name].filter(Boolean).join(' ') || 'طالب';
+        senderNames.set(row.sender_id, senderName);
+      } catch { senderName = 'طالب'; }
+    }
+    showNotif(kind === 'private' ? (senderName + ' — رسالة خاصة') : ('الدردشة العامة — ' + senderName), row.body, 'nabd-chat-' + kind, kind === 'private' ? ('nabd-private-' + (row.thread_id || row.sender_id || 'chat')) : 'nabd-public');
   };
   window.nabdNotif = {
     get: () => ({ private: notifOn(NP), public: notifOn(NG), permission: ('Notification' in window ? Notification.permission : 'unsupported') }),
