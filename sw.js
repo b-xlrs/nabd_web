@@ -1,4 +1,4 @@
-const CACHE_VERSION = '2026-12-16-snow-visible-iconcaps-v183';
+const CACHE_VERSION = '2026-12-16-snow-restored-v184';
 const STATIC_CACHE = `nabd-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `nabd-runtime-${CACHE_VERSION}`;
 

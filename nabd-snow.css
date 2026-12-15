@@ -6,4 +6,3 @@ html[data-theme="light"].snow-on body::after{background:radial-gradient(120% 100
 /* لمعة جليدية على البطاقات الرئيسية */
 html.snow-on .hx-hero,html.snow-on .nx-core,html.snow-on .nx-grid>.nx-tile,html.snow-on .nx-slide,html.snow-on .nx-lb{box-shadow:inset 0 1px 0 rgba(226,242,255,.28),0 10px 24px -14px rgba(0,0,0,.6)}
 html.snow-on body .bottom-nav{box-shadow:inset 0 1px 0 rgba(226,242,255,.35),0 12px 30px -10px rgba(0,0,0,.55)!important}
-@media (prefers-reduced-motion:reduce){#nabdSnow{display:none}}

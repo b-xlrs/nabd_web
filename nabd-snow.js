@@ -1,14 +1,14 @@
 /* تأثير الثلج: ندف وبلورات متعددة الطبقات + وميض + انفجار بلورات عند اللمس */
 (function () {
   'use strict';
-  var KEY = 'nabd_snow';
+  var KEY = 'nabd_snow_v184'; // مفتاح جديد: إعادة تفعيل الثلج افتراضياً بعد اختفائه
   var on = true; try { on = localStorage.getItem(KEY) !== '0'; } catch (e) { /* تجاهل */ }
   window.nabdSnowSet = function (v) { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) { /* تجاهل */ } on = !!v; apply(); };
   window.nabdSnowOn = function () { return on; };
-  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) on = false;
+  // v184: لا نلغي الثلج بسبب reduced-motion؛ مفتاح الإعدادات هو المتحكم
 
   var cv, ctx, W = 0, H = 0, dpr = 1, flakes = [], bursts = [], raf = 0, last = 0, wind = 0, windT = 0, sprites = {};
-  var N = Math.min(9, Math.max(6, Math.round(innerWidth / 46))); // v182: ندف أنعم وأقل
+  var N = Math.min(16, Math.max(11, Math.round(innerWidth / 27))); // v184: ندف ظاهرة بوضوح
   var TINTS = ['255,255,255', '205,232,255', '168,205,238']; // v183: درجات مزرقّة لتظهر على الخلفية الفاتحة
 
   function crystal(size, tint) {            // بلورة سداسية الأذرع تُرسم مرة واحدة كصورة جاهزة
@@ -33,11 +33,11 @@
   function make(initial) {
     var layer = Math.random(), far = layer < .5, mid = layer >= .5 && layer < .85;
     var isCrystal = true;
-    var size = far ? 3 + Math.random() * 2 : mid ? 5 + Math.random() * 2.5 : 8 + Math.random() * 3.5; size = Math.round(size);
+    var size = far ? 4.5 + Math.random() * 2.5 : mid ? 7 + Math.random() * 3 : 11 + Math.random() * 5; size = Math.round(size);
     return {
       x: Math.random() * W, y: initial ? Math.random() * H : -20, r: size, crystal: isCrystal, tint: TINTS[(Math.random() * 3) | 0],
-      vy: (far ? 11 : mid ? 19 : 27) + Math.random() * 12, sway: 5 + Math.random() * 13, ph: Math.random() * 6.28, fr: .4 + Math.random() * .9,
-      rot: Math.random() * 6.28, vr: (Math.random() - .5) * (isCrystal ? .55 : 0), a: far ? .55 : mid ? .72 : .88, tw: Math.random() * 6.28
+      vy: (far ? 15 : mid ? 26 : 38) + Math.random() * 16, sway: 7 + Math.random() * 17, ph: Math.random() * 6.28, fr: .4 + Math.random() * .9,
+      rot: Math.random() * 6.28, vr: (Math.random() - .5) * (isCrystal ? .55 : 0), a: far ? .68 : mid ? .84 : .96, tw: Math.random() * 6.28
     };
   }
   function resize() {
@@ -80,7 +80,7 @@
   function apply() { document.documentElement.classList.toggle('snow-on', on); if (cv) cv.style.display = on ? '' : 'none'; if (on) start(); else stop(); }
 
   function init() {
-    cv = document.createElement('canvas'); cv.id = 'nabdSnow'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
+    cv = document.createElement('canvas'); cv.id = 'nabdSnow'; cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:fixed;inset:0;z-index:120;pointer-events:none'; document.body.appendChild(cv);
     ctx = cv.getContext('2d'); resize();
     for (var i = 0; i < N; i++) flakes.push(make(true));
     addEventListener('resize', resize, { passive: true });
