@@ -138,3 +138,16 @@ html[data-theme="dark"] .rw-ov .rw-rar.rare{background:#1b4534;color:#97e7c7}htm
 .rw-pill{border-radius:99px}
 .rw-strip{scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
 .rw-body{scroll-behavior:smooth}
+
+/* v194 مكافآت عمودية */
+.rw-strip{overflow-x:hidden!important;overflow-y:visible!important;padding:6px 12px 12px}
+.rw-grid{display:block!important;width:auto!important}
+.rw-vrow{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:12px 0;border-bottom:1px solid var(--card-line,rgba(255,255,255,.08));position:relative}
+.rw-vrow::before{content:"";position:absolute;inset-inline-start:31px;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--gold-hi,#d9b65d),transparent);opacity:.35}
+.rw-vnode{display:grid;justify-items:center;align-content:start;gap:4px;position:relative;z-index:1}
+.rw-vnode small{font-size:10px;opacity:.75}
+.rw-vrow.nx{background:rgba(217,182,93,.07);border-radius:18px}
+.rw-vcards{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.rw-soon{margin:14px 12px 24px;padding:14px;border-radius:20px;border:1px dashed var(--gold-hi,#d9b65d);background:rgba(217,182,93,.06)}
+.rw-soon h4{margin:0 0 8px;font-size:15px}
+.rw-soon ul{margin:0;padding-inline-start:18px;display:grid;gap:5px;font-size:13px;line-height:1.6}

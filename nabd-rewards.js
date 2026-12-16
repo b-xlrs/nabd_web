@@ -99,24 +99,14 @@
     return `<div class="rw-it ${st}" role="button" tabindex="0" data-open="${esc(it.id)}" aria-label="${esc(it.name)}"><i class="rw-rb ${r[1]}"></i><span class="rw-ico">${iconOf(it)}</span><b class="rw-tn">${esc(it.name)}</b>${pill}</div>`;
   }
   function gridHTML() {
-    const cols = levels.slice(0, shown), nextLv = levels.find(l => l > me.level);
-    let h = `<div class="rw-bg b1" style="grid-row:1;grid-column:1/-1"></div><div class="rw-bg b3" style="grid-row:3;grid-column:1/-1"></div>
-      <div class="rw-lane l1" style="grid-row:1;grid-column:1"><b>👑 نبض PRO</b><small>${isPro ? 'مفعّل ✓' : '🔒 للمشتركين'}</small></div>
-      <div class="rw-lane l2" style="grid-row:2;grid-column:1"><small>المستوى</small></div>
-      <div class="rw-lane l3" style="grid-row:3;grid-column:1"><b>🎁 المجاني</b><small>حسب المستوى</small></div>`;
-    cols.forEach((l, i) => {
-      const c = i + 2, on = me.level >= l, its = cat.filter(x => x.min_level === l);
-      h += `<div class="rw-cell" style="grid-row:1;grid-column:${c}">${its.filter(x => x.track === 'pro').map(card).join('')}</div>`
-        + `<div class="rw-mid ${on ? 'on' : ''} ${l === nextLv ? 'nx' : ''}" style="grid-row:2;grid-column:${c}"><b class="rw-node">${l}</b></div>`
-        + `<div class="rw-cell" style="grid-row:3;grid-column:${c}">${its.filter(x => x.track !== 'pro').map(card).join('')}</div>`;
-    });
-    return h;
+    const nextLv = levels.find(l => l > me.level);
+    return levels.map(l => {
+      const on = me.level >= l, its = cat.filter(x => x.min_level === l);
+      return `<div class="rw-vrow ${on ? 'on' : ''} ${l === nextLv ? 'nx' : ''}"><div class="rw-vnode"><b class="rw-node">${l}</b><small>المستوى ${l}</small></div><div class="rw-vcards">${its.map(card).join('')}</div></div>`;
+    }).join('');
   }
   const colN = l => Math.max(1, cat.filter(x => x.min_level === l && x.track === 'pro').length, cat.filter(x => x.min_level === l && x.track !== 'pro').length);
-  function paintGrid(strip) {
-    const g = $('.rw-grid', strip), keep = strip.scrollLeft;
-    g.style.gridTemplateColumns = '84px ' + levels.slice(0, shown).map(l => (colN(l) * 84 + 8) + 'px').join(' '); g.innerHTML = gridHTML(); strip.scrollLeft = keep;
-  }
+  function paintGrid(strip) { const g = $('.rw-grid', strip); g.removeAttribute('style'); g.innerHTML = gridHTML(); }
   function more(strip) {
     const remain = strip.scrollWidth - strip.clientWidth - Math.abs(strip.scrollLeft);
     if (remain < 280 && shown < levels.length) { shown = Math.min(levels.length, shown + 5); paintGrid(strip); }
@@ -142,11 +132,11 @@
     body.innerHTML = `<section class="rw-me"><span class="rw-fav rw-fav-xl ${me.frame ? 'fr-' + esc(me.frame) : ''}">${who.av}</span>
       <div class="rw-me-in"><b class="rw-nm">${esc(who.name)}${ttl}</b><div class="rw-lvrow"><i class="rw-lvb">المستوى ${lv}</i><small>${esc(tierOf(lv))}</small></div>
       <div class="rw-bar"><i style="width:${pct}%"></i></div><small class="rw-rem">${tot.toLocaleString('en-US')} نقطة · باقي ${Math.max(0, hi - tot).toLocaleString('en-US')} نقطة للمستوى ${lv + 1}</small></div></section>
-      <div class="rw-bar2"><button type="button" class="rw-all" data-all ${pend.length ? '' : 'disabled'}>استلام الكل <i>${pend.length}</i></button><span class="rw-hint">اسحب الشريط لاستعراض المستويات ←</span></div>
+      <div class="rw-bar2"><button type="button" class="rw-all" data-all ${pend.length ? '' : 'disabled'}>استلام الكل <i>${pend.length}</i></button><span class="rw-hint">مرّر عمودياً لاستعراض المستويات ↓</span></div>
       ${isPro ? '' : '<div class="rw-note">👑 المسار العلوي لمشتركي <b>نبض PRO</b> · كود اشتراك مجاني عند المستوى 20</div>'}
-      <div class="rw-strip" tabindex="-1"><div class="rw-grid"></div></div>`;
+      <div class="rw-strip" tabindex="-1"><div class="rw-grid"></div></div><section class="rw-soon"><h4>🎁 مزايا جديدة قادمة</h4><ul><li>أيام PRO مجانية متدرجة حسب المستوى</li><li>مضاعف نقاط ×2 ليوم أو أسبوع</li><li>لون اسم مميز وشارة مستوى بالدردشة</li><li>خلفية ملف شخصي وثيم عدّاد امتحان حصري</li><li>ملصقات حصرية للدردشة</li><li>خصم على اشتراك PRO ودرس مكثف مجاني</li><li>شهادة تقدير رقمية عند المستويات العالية</li><li>تاج مؤقت بلوحة المتصدرين</li></ul></section>`;
     const strip = $('.rw-strip', body); paintGrid(strip);
-    if (first) { const t = $('.rw-mid.nx', strip) || [...strip.querySelectorAll('.rw-mid.on')].pop(); if (t) t.scrollIntoView({ inline: 'center', block: 'nearest' }); }
+    if (first) { const t = $('.rw-vrow.nx', strip) || [...strip.querySelectorAll('.rw-vrow.on')].pop(); if (t) t.scrollIntoView({ block: 'center' }); }
     else { strip.scrollLeft = keepX; body.scrollTop = keepY; }
     if (sheetId) drawSheet();
   }
