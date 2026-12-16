@@ -137,8 +137,21 @@
       if (attempt < 5) pushSyncTimers.push(setTimeout(() => syncPushSubscription(attempt + 1), 2000 * (attempt + 1)));
     }
   }
+  const pushDedupe = new Map();
   window.nabdPushNotify = async (kind, body, threadId) => {
     const payload = { kind, body: String(body || '').slice(0, 200), thread_id: threadId || null };
+    /* منع التكرار: نفس الرسالة قد تُرسل من أكثر من مسار/تبويب بنفس اللحظة */
+    const dedupeKey = `${kind}|${threadId || ''}|${payload.body}`;
+    const nowMs = Date.now();
+    if (nowMs - (pushDedupe.get(dedupeKey) || 0) < 20000) return true;
+    try {
+      const shared = JSON.parse(localStorage.getItem('nabd_push_dedupe') || '{}');
+      if (nowMs - (shared[dedupeKey] || 0) < 20000) return true;
+      shared[dedupeKey] = nowMs;
+      Object.keys(shared).forEach(k => { if (nowMs - shared[k] > 60000) delete shared[k]; });
+      localStorage.setItem('nabd_push_dedupe', JSON.stringify(shared));
+    } catch { /* تجاهل */ }
+    pushDedupe.set(dedupeKey, nowMs);
     for (let attempt = 0; attempt < 3; attempt += 1) {
       try {
         const c = client(); if (!c?.functions) throw new Error('client-not-ready');
