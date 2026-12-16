@@ -21,7 +21,7 @@
     u.hash = '';
     return u.href;
   }
-  ['pointerdown'].forEach(function (type) {
+  ['pointerdown','touchstart'].forEach(function (type) {
     document.addEventListener(type, function (e) {
       var href = target(e);
       if (href) prefetch(href);
@@ -34,5 +34,8 @@
     if (old) old.remove();
   }
   clear();
+  /* v191: تجهيز صفحات الشريط السفلي وقت الخمول حتى يكون التنقل فورياً */
+  var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 400); };
+  idle(function () { document.querySelectorAll('#bottomNav a[href$=".html"]').forEach(function (a) { var h = target({ target: a }); if (h) prefetch(h); }); });
   addEventListener('pageshow', clear);
 })();

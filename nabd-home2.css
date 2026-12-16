@@ -136,3 +136,15 @@ html.lang-en .hx-hello h2{unicode-bidi:plaintext}
 .topbar .brand>span:last-child{min-width:0;flex:1 1 0;overflow:hidden}
 .topbar .brand h1,.topbar .brand small{overflow:hidden;text-overflow:ellipsis;max-width:100%}
 @media(max-width:400px){.topbar .icon-button{width:36px!important;height:36px!important;min-width:36px!important}.topbar .top-actions{gap:4px!important}}
+
+/* ===== v191: إعادة هيكلة الرئيسية — احترافية من الطرف للطرف بلا فراغات جانبية ===== */
+body[data-page="home"] .main-content{padding-inline:0!important;padding-top:0!important}
+body[data-page="home"] .nx-home{padding-inline:12px}
+body[data-page="home"] .hx-hero{margin-inline:-12px;border-radius:0 0 26px 26px;padding:22px 18px 18px}
+body[data-page="home"] .hx-ai,body[data-page="home"] .nx-lb,body[data-page="home"] .nx-vip .premium-home-card{border-radius:18px!important}
+body[data-page="home"] .nx-sec-h{margin:20px 2px 10px}
+body[data-page="home"] .nx-core-row,body[data-page="home"] .nx-grid{gap:10px!important}
+body[data-page="home"] .nx-core,body[data-page="home"] .nx-grid>.nx-tile{border-radius:18px!important}
+body[data-page="home"] .nx-carousel{margin-inline:-12px}
+body[data-page="home"] .nx-track{padding-inline:12px;scroll-padding-inline:12px}
+body[data-page="home"] .nx-slide{border-radius:20px!important}

@@ -12,7 +12,13 @@
   /* اللون */
   var accent = rd('nabd_accent', 'green');
   if (!/^(blue|purple|rose|orange)$/.test(accent)) accent = 'green';
-  if (accent !== 'green') { de.setAttribute('data-accent', accent); var accentLink = document.createElement('link'); accentLink.rel = 'stylesheet'; accentLink.href = 'accent-' + accent + '.css'; document.head.appendChild(accentLink); }
+  if (accent !== 'green') {
+    de.setAttribute('data-accent', accent);
+    /* v191: متغيرات اللون الأساسية فوراً قبل أول رسم، فلا يظهر اللون الأساسي ثم يتبدل */
+    var ACC = { blue:['#3f7fdc','63,127,220','#2f6cc4','#e3edfb','#0d1b2e'], purple:['#8a4fd0','138,79,208','#7439bd','#f0e8f9','#1c1029'], rose:['#d84a7a','216,74,122','#c23366','#fbe7ef','#2a0f1a'], orange:['#e0702a','224,112,42','#c95c1d','#fdeee2','#2b1608'] }[accent];
+    if (ACC) { var st = document.createElement('style'); st.id = 'nabd-accent-critical'; st.textContent = ':root{--primary:'+ACC[0]+';--primary-rgb:'+ACC[1]+';--primary-strong:'+ACC[2]+';--primary-soft:'+ACC[3]+'}html[data-theme="dark"]{--primary-soft:'+ACC[4]+'}'; document.head.appendChild(st); }
+    var accentLink = document.createElement('link'); accentLink.rel = 'stylesheet'; accentLink.href = 'accent-' + accent + '.css'; document.head.appendChild(accentLink);
+  }
   /* أُلغي تكبير الخط: إعادة الحجم الطبيعي لمن كان مفعّلاً عنده */
   de.style.zoom = ''; try { LS.removeItem('nabd_fs'); } catch (e) {}
   /* شكل الأقسام وحجم البطاقات */
