@@ -71,3 +71,11 @@ img{decoding:async}
   .nx-tile,.st-row,.st-admin{animation:none!important}
   .bottom-nav{will-change:auto!important}
 }
+
+/* v192: سلاسة إضافية */
+html{scroll-behavior:auto!important}
+body{-webkit-tap-highlight-color:transparent}
+.nx-tile,.nx-core,.nx-slide,.study-card,.section-card{content-visibility:auto;contain-intrinsic-size:auto 90px}
+@media (pointer:coarse){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.12s!important}
+#nabdSnow .nabd-flake{animation-duration:var(--fall,11s)!important;animation-iteration-count:infinite!important}
+#nabdSnow .nabd-flake i{animation-duration:var(--sway,3s)!important;animation-iteration-count:infinite!important}}

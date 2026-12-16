@@ -147,3 +147,16 @@ body .bottom-nav .bottom-link:nth-child(3) span{position:static!important;top:au
 html.snow-on body .bottom-nav::before{top:-5px!important;height:9px!important;opacity:.9!important}
 html.snow-on body .bottom-nav .bottom-link i::before{width:20px!important;height:8px!important;top:-4px!important}
 html.snow-on body .bottom-nav .bottom-link:has(svg)::before{width:20px!important;height:8px!important}
+
+/* v192: حذف الثلج المتراكم نهائياً — يبقى التساقط فقط */
+html.snow-on body .bottom-nav::before,html.snow-on body .bottom-nav .bottom-link i::before,
+html.snow-on body .bottom-nav .bottom-link:has(svg)::before,
+html.snow-on .nx-ico::before,html.snow-on .service-icon::before,html.snow-on .study-card-icon::before,
+html.snow-on .journey-card-icon::before,html.snow-on .home-tool-icon::before,html.snow-on .reference-card-icon::before,
+html.snow-on .tool-head-icon::before,html.snow-on .setting-icon::before,html.snow-on .intensive-icon::before,
+html.snow-on .premium-card-icon::before,html.snow-on .university-card-icon::before,html.snow-on .nx-exam-ico::before{display:none!important;content:none!important}
+html.snow-on .nx-tile,html.snow-on .nx-core,html.snow-on .nx-slide,html.snow-on .hx-hero,
+html.snow-on .study-card,html.snow-on .section-card,html.snow-on .service-card,html.snow-on .journey-card,
+html.snow-on .home-tool-card,html.snow-on .test-card,html.snow-on .library-card,html.snow-on .university-card,
+html.snow-on .curriculum-resource-card,html.snow-on .educational-site-card,html.snow-on .saved-item-card,
+html.snow-on .notification-card,html.snow-on .panel{border-top:0!important}

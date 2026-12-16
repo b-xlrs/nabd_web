@@ -10,15 +10,15 @@
     layer = document.createElement('div');
     layer.id = 'nabdSnow';
     layer.setAttribute('aria-hidden', 'true');
-    var count = Math.min(22, Math.max(16, Math.round(innerWidth / 20)));
+    var count = Math.min(38, Math.max(28, Math.round(innerWidth / 12))); /* v192: تساقط مستمر وكثيف */
     for (var i = 0; i < count; i++) {
       var flake = document.createElement('span');
       flake.className = 'nabd-flake';
       var inner = document.createElement('i');
-      inner.textContent = i % 3 === 0 ? '❅' : '❄';
-      var size = 11 + Math.random() * 13;
+      inner.textContent = ['❄','❅','❆','✻'][i % 4];
+      var size = 9 + Math.random() * 18;
       flake.style.left = (Math.random() * 100) + 'vw';
-      flake.style.setProperty('--fall', (8 + Math.random() * 7) + 's');
+      flake.style.setProperty('--fall', (7 + Math.random() * 8) + 's');
       flake.style.setProperty('--delay', (-Math.random() * 14) + 's');
       inner.style.fontSize = size + 'px';
       inner.style.opacity = String(.68 + Math.random() * .32);
