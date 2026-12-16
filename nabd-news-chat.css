@@ -184,3 +184,8 @@ body[data-page="news"] #feed>.post .post-author-name{justify-content:flex-start!
 html[data-theme="dark"] body[data-page="news"] #feed>.post .post-author-name{color:#95e6c6!important}
 body[data-page="news"] #feed>.post .post-menu{margin-inline-start:auto!important}
 body[data-page="news"] #feed>.post .post-author-name>span:first-child{color:inherit!important;opacity:1!important}
+
+/* v193 آخر منشور فوق الشريط السفلي دائماً */
+body[data-page="news"] .news-shell{padding-bottom:0!important}
+body[data-page="news"] #feed{padding-bottom:calc(190px + env(safe-area-inset-bottom))!important}
+body[data-page="news"] #feed>.post:last-child{margin-bottom:10px!important}

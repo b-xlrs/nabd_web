@@ -52,14 +52,7 @@
         <button class="st-row" type="button" id="verifyRow" data-verify-open><span class="st-ico blue"><i class="fa-solid fa-circle-check"></i></span><span class="st-txt"><b>طلب توثيق الحساب</b><small id="verifyStatusText">احصل على شارة التوثيق بجانب اسمك</small></span><i class="fa-solid fa-chevron-left st-arrow"></i></button>
       </div></section>
 
-            <section class="st-group" aria-labelledby="stHome"><h3 id="stHome">الشاشة الرئيسية</h3><div class="st-card">
-        <div class="st-row st-static"><span class="st-ico blue"><i class="fa-solid fa-table-cells-large"></i></span><span class="st-txt"><b>شكل الأقسام</b><small>شبكة بطاقات أو شرائط من طرف لطرف</small></span></div>
-        <div class="st-theme" role="group" aria-label="شكل الأقسام"><button class="theme-choice" type="button" data-seg="home_layout" data-val="grid"><i class="fa-solid fa-table-cells-large"></i><b>شبكة</b></button><button class="theme-choice" type="button" data-seg="home_layout" data-val="list"><i class="fa-solid fa-list"></i><b>شرائط</b></button></div>
-        <div class="st-row st-static"><span class="st-ico blue"><i class="fa-solid fa-layer-group"></i></span><span class="st-txt"><b>حجم البطاقات</b><small>التصغير يعرض عدداً أكبر من الأقسام</small></span></div>
-        <div class="st-theme" role="group" aria-label="حجم البطاقات"><button class="theme-choice" type="button" data-seg="card_size" data-val="cozy"><i class="fa-solid fa-square"></i><b>مريحة</b></button><button class="theme-choice" type="button" data-seg="card_size" data-val="compact"><i class="fa-solid fa-layer-group"></i><b>مصغّرة</b></button></div>
-      </div></section>
-
-<section class="st-group" aria-labelledby="stApp"><h3 id="stApp">المظهر والتجربة</h3><div class="st-card">
+<section class="st-group"><details class="st-collapse"><summary class="st-row"><span class="st-ico sun"><i class="fa-solid fa-palette"></i></span><span class="st-txt"><b>المظهر والتجربة</b><small>الثيم واللون والسطوع والثلج والتنبيهات وشكل الشاشة الرئيسية</small></span><i class="fa-solid fa-chevron-down st-arrow st-chev"></i></summary><div class="st-card">
         <div class="st-row st-static"><span class="st-ico sun"><i class="fa-solid fa-palette"></i></span><span class="st-txt"><b>المظهر</b><small id="settingsThemeStatus">اختر النمط المريح للقراءة</small></span></div>
         <div class="st-theme" role="group" aria-label="اختيار مظهر التطبيق"><button class="theme-choice" type="button" data-theme-choice="light"><i class="fa-solid fa-sun"></i><b>فاتح</b></button><button class="theme-choice" type="button" data-theme-choice="dark"><i class="fa-solid fa-moon"></i><b>داكن</b></button></div>
         <div class="st-bright"><div class="st-bright-h"><i class="fa-solid fa-sun"></i><b>سطوع التطبيق</b><span id="brightVal">100%</span></div><div class="st-bright-r"><i class="fa-regular fa-moon"></i><input type="range" id="brightRange" min="30" max="100" step="1" value="100" aria-label="سطوع التطبيق"><i class="fa-solid fa-sun"></i></div><small>يخفّض إضاءة التطبيق في الوضعين النهاري والليلي لراحة العين.</small></div>
@@ -69,7 +62,12 @@
         <label class="st-row"><span class="st-ico violet"><i class="fa-solid fa-volume-high"></i></span><span class="st-txt"><b>أصوات اللمس</b><small>نقرات ناعمة عند الضغط على الأزرار والتنقل</small></span><input id="nabdSoundSwitch" class="switch" type="checkbox" checked></label>
         <label class="st-row"><span class="st-ico mint"><i class="fa-solid fa-hand-pointer"></i></span><span class="st-txt"><b>تأثير الضغط</b><small>توهج وانضغاط البطاقات عند اللمس</small></span><input class="switch" type="checkbox" data-pref="press" checked></label>
         <label class="st-row"><span class="st-ico amber"><i class="fa-regular fa-bell"></i></span><span class="st-txt"><b>التنبيهات</b><small>أخبار الدراسة وتذكيرات المهام</small></span><input id="notificationsSwitch" class="switch" type="checkbox"></label>
-      </div></section>
+        <div class="st-row st-static"><span class="st-ico blue"><i class="fa-solid fa-table-cells-large"></i></span><span class="st-txt"><b>شكل الأقسام</b><small>شبكة بطاقات أو شرائط من طرف لطرف</small></span></div>
+        <div class="st-theme" role="group" aria-label="شكل الأقسام"><button class="theme-choice" type="button" data-seg="home_layout" data-val="grid"><i class="fa-solid fa-table-cells-large"></i><b>شبكة</b></button><button class="theme-choice" type="button" data-seg="home_layout" data-val="list"><i class="fa-solid fa-list"></i><b>شرائط</b></button></div>
+        <div class="st-row st-static"><span class="st-ico blue"><i class="fa-solid fa-layer-group"></i></span><span class="st-txt"><b>حجم البطاقات</b><small>التصغير يعرض عدداً أكبر من الأقسام</small></span></div>
+        <div class="st-theme" role="group" aria-label="حجم البطاقات"><button class="theme-choice" type="button" data-seg="card_size" data-val="cozy"><i class="fa-solid fa-square"></i><b>مريحة</b></button><button class="theme-choice" type="button" data-seg="card_size" data-val="compact"><i class="fa-solid fa-layer-group"></i><b>مصغّرة</b></button></div>
+      
+      </div></details></section>
 
       <section class="st-group" aria-labelledby="stHelp"><h3 id="stHelp">المساعدة</h3><div class="st-card">
         <a class="st-row" href="support-chat.html"><span class="st-ico mint"><i class="fa-regular fa-comment-dots"></i></span><span class="st-txt"><b>تواصل مع الدعم</b><small>أرسل استفسارك وتابع الرد</small></span><i class="fa-solid fa-chevron-left st-arrow"></i></a>

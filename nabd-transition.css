@@ -160,3 +160,11 @@ html.snow-on .study-card,html.snow-on .section-card,html.snow-on .service-card,h
 html.snow-on .home-tool-card,html.snow-on .test-card,html.snow-on .library-card,html.snow-on .university-card,
 html.snow-on .curriculum-resource-card,html.snow-on .educational-site-card,html.snow-on .saved-item-card,
 html.snow-on .notification-card,html.snow-on .panel{border-top:0!important}
+
+/* v193 شريط سفلي جديد: ملتصق بالأسفل، زجاجي، نشط بحبة ملوّنة */
+body .bottom-nav{left:0!important;right:0!important;bottom:0!important;width:100%!important;max-width:none!important;height:calc(66px + env(safe-area-inset-bottom))!important;padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important;border-radius:22px 22px 0 0!important;border:0!important;border-top:1px solid var(--line,rgba(120,180,150,.25))!important;background:color-mix(in srgb,var(--surface,#fff) 88%,transparent)!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;box-shadow:0 -8px 28px rgba(0,0,0,.14)!important}
+body .bottom-nav .bottom-link{border-radius:16px!important;gap:2px!important}
+body .bottom-nav .bottom-link i,body .bottom-nav .bottom-link svg{font-size:20px!important;width:22px!important;height:22px!important}
+body .bottom-nav .bottom-link span{font-size:10.5px!important;font-weight:700!important}
+body .bottom-nav .bottom-link.active{background:linear-gradient(135deg,var(--primary,#0b6a3b),color-mix(in srgb,var(--primary,#0b6a3b) 70%,#000))!important;color:#fff!important;box-shadow:0 6px 16px -6px var(--primary,#0b6a3b)!important}
+body .bottom-nav .bottom-link.active i,body .bottom-nav .bottom-link.active span{color:#fff!important}
