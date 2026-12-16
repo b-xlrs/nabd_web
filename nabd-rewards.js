@@ -17,6 +17,8 @@
     need.forEach(i => pending.delete(i));
   }
   const chip = r => r && r.title ? `<em class="ttl ${esc(r.title)}" data-ttl>${esc(r.title_name || '')}</em>` : '';
+  const lvlBadge = r => r && r.level ? `<em class="rw-lvlbadge" data-lvl title="المستوى ${r.level}">م${r.level}</em>` : '';
+  const paintName = (w, r) => { if (!w) return; apply(w, r.name_color, 'nc-'); if (!w.querySelector('[data-ttl]') && r.title) w.insertAdjacentHTML('beforeend', chip(r)); if (!w.querySelector('[data-lvl]') && r.level) w.insertAdjacentHTML('beforeend', lvlBadge(r)); };
   /* يضبط فئة واحدة بالبادئة المطلوبة فقط إن تغيّرت (لا حذف/إضافة بلا داعٍ حتى لا يحدث وميض) */
   const apply = (node, cls, pre) => {
     if (!node) return; const want = cls ? pre + cls : '', cur = [...node.classList].filter(x => x.startsWith(pre));
@@ -36,13 +38,13 @@
   };
   function decorate(k, el, r) {
     if (k === 'av') apply(el, r.frame, 'fr-');
-    else if (k === 'row') { const bub = $('.bubble', el); apply(bub, r.bubble, 'bb-'); phase(bub, r.bubble); const w = $('.who-name', el); if (w && !w.querySelector('[data-ttl]') && r.title) w.insertAdjacentHTML('beforeend', chip(r)); }
-    else if (k === 'pt') { apply($('.pt-av', el), r.frame, 'fr-'); const b = $('.nm b', el); if (b && !b.querySelector('[data-ttl]') && r.title) b.insertAdjacentHTML('beforeend', chip(r)); }
+    else if (k === 'row') { const bub = $('.bubble', el); apply(bub, r.bubble, 'bb-'); phase(bub, r.bubble); paintName($('.who-name', el), r); }
+    else if (k === 'pt') { apply($('.pt-av', el), r.frame, 'fr-'); paintName($('.nm b', el), r); }
     else if (k === 'me') {
       /* صورة الملف قد تكون <img> (لا يقبل رسم إطار فوقه)، لذلك نضع الإطار على الحلقة المحيطة بها */
       const host = el.closest('.pf-ring') || el; if (host !== el) apply(el, null, 'fr-');
       apply(host, r.frame, 'fr-');
-      const n = document.getElementById('profileName'); if (n && !n.querySelector('[data-ttl]') && r.title) n.insertAdjacentHTML('beforeend', chip(r));
+      paintName(document.getElementById('profileName'), r); const pf = document.querySelector('.pf-head'); if (pf) apply(pf, r.bg, 'pfbg-');
     }
   }
   /* تمريرة فورية من الذاكرة المؤقتة: تُنفَّذ قبل أن يرسم المتصفح الإطار التالي فلا يظهر العنصر بلا تنسيقه لحظةً */
@@ -61,7 +63,7 @@
 
   /* ---------- واجهة المكافآت: شريط أفقي واحد (مسار PRO علوي + مسار مجاني سفلي) يُحمَّل تدريجياً عند السحب ---------- */
   let ov = null, sh = null, cat = [], me = null, claims = {}, isPro = false, sheetId = null, busy = false, toastT = null, shown = 0, levels = [], who = { name: 'الطالب', av: 'ن' };
-  const KIND = { title: 'لقب', bubble: 'فقاعة', frame: 'إطار', code: 'كود' };
+  const KIND = { title: 'لقب', bubble: 'فقاعة', frame: 'إطار', code: 'كود', name: 'لون اسم', bg: 'خلفية ملف' };
   const TIERS = [[1, 'المبتدئ'], [3, 'المجتهد'], [5, 'المثابر'], [8, 'المتميّز'], [10, 'الماسي'], [13, 'النخبة'], [17, 'القمة'], [20, 'الأسطورة']];
   const tierOf = l => TIERS.filter(t => l >= t[0]).pop()[1];
   const RAR = { f_conq: ['خرافي', 'myth'], f_elite: ['أسطوري', 'leg'], f_flame: ['أسطوري', 'leg'], f_gold: ['ملحمي', 'epic'], f_pulse: ['ملحمي', 'epic'], f_diamond: ['ملحمي', 'epic'], f_horns: ['ملحمي', 'epic'], f_shield: ['نادر', 'rare'], f_silver: ['نادر', 'rare'] };
@@ -71,22 +73,25 @@
     frame: ['يظهر للجميع في الدردشة العامة والخاصة', 'يظهر في لوحة الشرف', 'يظهر في ملفك الشخصي'],
     bubble: ['تُستخدم في الدردشة العامة والخاصة', 'تظهر لكل من يرى رسائلك'],
     title: ['يظهر بجانب اسمك في الدردشة ولوحة الشرف والملف الشخصي'],
-    code: ['كود تفعيل اشتراك PRO مجاني', 'يُستلم مرة واحدة لكل حساب', 'يفعّل قسماً واحداً: الإنكليزية أو العلوم']
+    code: ['كود تفعيل اشتراك PRO مجاني', 'يُستلم مرة واحدة لكل حساب', 'يفعّل قسماً واحداً: الإنكليزية أو العلوم'],
+    name: ['يظهر لون اسمك في الدردشة العامة والخاصة ولوحة الشرف'],
+    bg: ['تظهر خلفية ملفك الشخصي لكل من يزوره']
   };
   const item = id => cat.find(x => x.id === id);
-  const equipped = it => me && me[it.kind] === it.id;
+  const meKey = k => k === 'name' ? 'name_color' : k;
+  const equipped = it => me && me[meKey(it.kind)] === it.id;
   const stateOf = it => me.level < it.min_level ? 'lock' : (it.track === 'pro' && !isPro) ? 'pro' : it.kind === 'code' ? (claims[it.id] ? 'eq' : 'open') : equipped(it) ? 'eq' : 'open';
   const FR = x => `rw-fav fr-${esc(x)}`;
   const iconOf = it => it.kind === 'bubble' ? `<span class="bubble bb-${esc(it.id)} rw-mini">Aa</span>`
     : it.kind === 'frame' ? `<span class="${FR(it.id)}">ن</span>`
-    : it.kind === 'title' ? `<span class="rw-tico ttl ${esc(it.id)}">🎖️</span>` : '<span class="rw-tico rw-code">🎟️</span>';
+    : it.kind === 'title' ? `<span class="rw-tico ttl ${esc(it.id)}">🎖️</span>` : it.kind === 'name' ? `<span class="rw-tico nc-${esc(it.id)}">الاسم</span>` : it.kind === 'bg' ? `<span class="rw-tico rw-bgico pfbg-${esc(it.id)}">🖼️</span>` : '<span class="rw-tico rw-code">🎟️</span>';
   const bigPreview = it => it.kind === 'bubble' ? `<span class="bubble bb-${esc(it.id)} rw-pbub">مرحباً بالجميع 👋</span>`
     : it.kind === 'frame' ? `<span class="${FR(it.id)} rw-fav-lg">ن</span>`
-    : it.kind === 'title' ? `<em class="ttl ${esc(it.id)} rw-ttl-lg">${esc(it.name)}</em>` : '<span class="rw-code-lg">🎟️</span>';
+    : it.kind === 'title' ? `<em class="ttl ${esc(it.id)} rw-ttl-lg">${esc(it.name)}</em>` : it.kind === 'name' ? `<b class="nc-${esc(it.id)} rw-ttl-lg">${esc(who.name)}</b>` : it.kind === 'bg' ? `<span class="rw-bg-lg pfbg-${esc(it.id)}"></span>` : '<span class="rw-code-lg">🎟️</span>';
   const pickBest = k => cat.filter(x => x.kind === k && stateOf(x) !== 'lock' && stateOf(x) !== 'pro').pop();
   function toClaim() {
     const out = [];
-    ['title', 'bubble', 'frame'].forEach(k => { if (!me[k]) { const it = pickBest(k); if (it) out.push(it); } });
+    ['title', 'bubble', 'frame', 'name', 'bg'].forEach(k => { if (!me[meKey(k)]) { const it = pickBest(k); if (it) out.push(it); } });
     const cp = item('c_pro'); if (cp && me.level >= cp.min_level && !claims[cp.id]) out.push(cp);
     return out;
   }
@@ -132,9 +137,9 @@
     body.innerHTML = `<section class="rw-me"><span class="rw-fav rw-fav-xl ${me.frame ? 'fr-' + esc(me.frame) : ''}">${who.av}</span>
       <div class="rw-me-in"><b class="rw-nm">${esc(who.name)}${ttl}</b><div class="rw-lvrow"><i class="rw-lvb">المستوى ${lv}</i><small>${esc(tierOf(lv))}</small></div>
       <div class="rw-bar"><i style="width:${pct}%"></i></div><small class="rw-rem">${tot.toLocaleString('en-US')} نقطة · باقي ${Math.max(0, hi - tot).toLocaleString('en-US')} نقطة للمستوى ${lv + 1}</small></div></section>
-      <div class="rw-bar2"><button type="button" class="rw-all" data-all ${pend.length ? '' : 'disabled'}>استلام الكل <i>${pend.length}</i></button><span class="rw-hint">مرّر عمودياً لاستعراض المستويات ↓</span></div>
+      <div class="rw-bar2"><button type="button" class="rw-all" data-cert>📜 شهادة تقدير</button><button type="button" class="rw-all" data-all ${pend.length ? '' : 'disabled'}>استلام الكل <i>${pend.length}</i></button><span class="rw-hint">مرّر عمودياً لاستعراض المستويات ↓</span></div>
       ${isPro ? '' : '<div class="rw-note">👑 المسار العلوي لمشتركي <b>نبض PRO</b> · كود اشتراك مجاني عند المستوى 20</div>'}
-      <div class="rw-strip" tabindex="-1"><div class="rw-grid"></div></div><section class="rw-soon"><h4>🎁 مزايا جديدة قادمة</h4><ul><li>أيام PRO مجانية متدرجة حسب المستوى</li><li>مضاعف نقاط ×2 ليوم أو أسبوع</li><li>لون اسم مميز وشارة مستوى بالدردشة</li><li>خلفية ملف شخصي وثيم عدّاد امتحان حصري</li><li>ملصقات حصرية للدردشة</li><li>خصم على اشتراك PRO ودرس مكثف مجاني</li><li>شهادة تقدير رقمية عند المستويات العالية</li><li>تاج مؤقت بلوحة المتصدرين</li></ul></section>`;
+      <div class="rw-strip" tabindex="-1"><div class="rw-grid"></div></div><section class="rw-soon"><h4>🎁 مزايا جديدة قادمة</h4><ul><li>أيام PRO مجانية متدرجة حسب المستوى</li><li>مضاعف نقاط ×2 ليوم أو أسبوع</li><li>ثيم عدّاد امتحان حصري</li><li>ملصقات حصرية للدردشة</li><li>خصم على اشتراك PRO ودرس مكثف مجاني</li><li>تاج مؤقت بلوحة المتصدرين</li></ul></section>`;
     const strip = $('.rw-strip', body); paintGrid(strip);
     if (first) { const t = $('.rw-vrow.nx', strip) || [...strip.querySelectorAll('.rw-vrow.on')].pop(); if (t) t.scrollIntoView({ block: 'center' }); }
     else { strip.scrollLeft = keepX; body.scrollTop = keepY; }
@@ -162,12 +167,12 @@
   const errMsg = e => { const m = String(e && e.message); return /pro_required/.test(m) ? 'هذه المكافأة لمشتركي نبض PRO فقط.' : /locked/.test(m) ? 'هذه المكافأة ما زالت مقفلة.' : 'تعذر التفعيل، حاول لاحقاً.'; };
   function patchMine(it) {
     if (!myId) return; const cur = cache.get(myId) || { user_id: myId }, on = me[it.kind] === it.id;
-    const next = { ...cur }; next[it.kind] = on ? it.id : null; if (it.kind === 'title') next.title_name = on ? it.name : null; cache.set(myId, next);
+    const next = { ...cur }; next[meKey(it.kind)] = on ? it.id : null; if (it.kind === 'title') next.title_name = on ? it.name : null; cache.set(myId, next);
   }
   async function equip(it) {
     const on = equipped(it);
     const { error } = await c().rpc('rewards_equip', { p_kind: it.kind, p_id: on ? null : it.id }); if (error) throw error;
-    me[it.kind] = on ? null : it.id; patchMine(it);
+    me[meKey(it.kind)] = on ? null : it.id; patchMine(it);
   }
   async function claim(id, quiet) {
     try { const { data, error } = await c().rpc('rewards_claim_code', { p_id: id }); if (error) throw error; claims[id] = { reward_id: id, code: data, redeemed: false }; if (!quiet) { play('success'); toast('تم استلام الكود 🎉'); } return true; }
@@ -182,6 +187,19 @@
     for (const it of toClaim()) { if (it.kind === 'code') { if (await claim(it.id, true)) n++; } else { try { await equip(it); n++; } catch { /* */ } } }
     play(n ? 'success' : 'error'); toast(n ? `تم استلام ${n} من مكافآتك ✨` : 'لا توجد مكافآت جديدة للاستلام.', !n); refreshMine();
   }
+
+  function cert() {
+    const cv = document.createElement('canvas'); cv.width = 1400; cv.height = 990; const x = cv.getContext('2d');
+    const g = x.createLinearGradient(0, 0, 1400, 990); g.addColorStop(0, '#0b3d26'); g.addColorStop(1, '#071f14'); x.fillStyle = g; x.fillRect(0, 0, 1400, 990);
+    x.strokeStyle = '#d9b65d'; x.lineWidth = 6; x.strokeRect(36, 36, 1328, 918); x.lineWidth = 2; x.strokeRect(58, 58, 1284, 874);
+    x.textAlign = 'center'; x.fillStyle = '#ecd48c'; x.font = 'bold 54px sans-serif'; x.fillText('منصة نبض التفوق التعليمية', 700, 170);
+    x.fillStyle = '#fff'; x.font = 'bold 76px sans-serif'; x.fillText('شهادة تقدير', 700, 300);
+    x.font = '34px sans-serif'; x.fillStyle = '#cfe8da'; x.fillText('تُمنح هذه الشهادة إلى الطالب', 700, 400);
+    x.font = 'bold 68px sans-serif'; x.fillStyle = '#ecd48c'; x.fillText(who.name, 700, 510);
+    x.font = '38px sans-serif'; x.fillStyle = '#fff'; x.fillText('لبلوغه المستوى ' + me.level + ' (' + tierOf(me.level) + ') بمجموع ' + me.total.toLocaleString('en-US') + ' نقطة', 700, 620);
+    x.font = '30px sans-serif'; x.fillStyle = '#cfe8da'; x.fillText(new Date().toLocaleDateString('ar-SY'), 700, 730);
+    const a = document.createElement('a'); a.download = 'nabd-certificate.png'; a.href = cv.toDataURL('image/png'); a.click(); toast('تم تنزيل شهادتك 📜');
+  }
   async function open() {
     if (!c()) return;
     if (!ov) {
@@ -195,6 +213,7 @@
         if (T('[data-close-sheet]') || (e.target === sh)) { closeSheet(); return; }
         const cp = T('[data-copy]'); if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copy); toast('تم نسخ الكود'); } catch { toast('انسخ الكود يدوياً', true); } return; }
         const pill = T('[data-act]'), o = T('[data-open]');
+        if (T('[data-cert]')) { cert(); return; }
         if (!pill && !T('[data-all]') && !T('[data-equip]') && !T('[data-claim]') && !T('[data-redeem]')) { if (o) openSheet(o.dataset.open); return; }
         if (busy) return;
         busy = true;

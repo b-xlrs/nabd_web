@@ -151,3 +151,15 @@ html[data-theme="dark"] .rw-ov .rw-rar.rare{background:#1b4534;color:#97e7c7}htm
 .rw-soon{margin:14px 12px 24px;padding:14px;border-radius:20px;border:1px dashed var(--gold-hi,#d9b65d);background:rgba(217,182,93,.06)}
 .rw-soon h4{margin:0 0 8px;font-size:15px}
 .rw-soon ul{margin:0;padding-inline-start:18px;display:grid;gap:5px;font-size:13px;line-height:1.6}
+
+/* v195 لون الاسم + شارة مستوى + خلفيات ملف */
+.nc-n_gold{color:#d9a72e!important}.nc-n_violet{color:#9b5de5!important}
+.nc-n_galaxy{background:linear-gradient(90deg,#7b2ff7,#00c2ff,#ff2fb3);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.nc-n_legend{background:linear-gradient(90deg,#b8860b,#ffe27a,#d9a72e);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.rw-lvlbadge{font-style:normal;font-size:10px;font-weight:800;background:linear-gradient(135deg,#d9b65d,#b8860b);color:#231a05;border-radius:99px;padding:1px 6px;margin-inline-start:5px;vertical-align:middle}
+.pfbg-bg_emerald{background:linear-gradient(135deg,#0b6a3b,#063d22)!important;color:#fff!important}
+.pfbg-bg_sunset{background:linear-gradient(135deg,#ff8c42,#d84a7a,#5b2a86)!important;color:#fff!important}
+.pfbg-bg_royal{background:linear-gradient(135deg,#1a1033,#3b1d6e,#0d0d1a)!important;color:#fff!important}
+.pfbg-bg_legend{background:linear-gradient(135deg,#3a2a05,#b8860b,#1a1203)!important;color:#fff!important}
+.rw-bgico{width:44px;height:32px;border-radius:10px;display:grid;place-items:center}
+.rw-bg-lg{display:block;width:220px;height:110px;border-radius:18px}
