@@ -1,4 +1,4 @@
-const CACHE_VERSION = '2026-12-17-google-error-detail-v203';
+const CACHE_VERSION = '2026-12-17-google-setup-nav-v204';
 const STATIC_CACHE = `nabd-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `nabd-runtime-${CACHE_VERSION}`;
 

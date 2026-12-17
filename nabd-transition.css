@@ -235,3 +235,6 @@ body .bottom-nav{left:50%!important;right:auto!important;transform:translateX(-5
 .nav-bubble{background:linear-gradient(145deg,var(--primary,#0b6a3b),color-mix(in srgb,var(--primary,#0b6a3b) 65%,#000));border:2px solid color-mix(in srgb,var(--primary,#0b6a3b) 35%,#fff)}
 body .bottom-nav .bottom-link span{font-size:10.5px!important}
 body .bottom-nav .bottom-link.active span{color:var(--primary,#0b6a3b)!important}
+
+/* v204 الشريط السفلي ظاهر بالكامل */
+body .bottom-nav{bottom:0!important;z-index:1000!important;height:calc(72px + env(safe-area-inset-bottom))!important}

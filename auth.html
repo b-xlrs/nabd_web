@@ -89,11 +89,13 @@
           <label><span>اسم الأب</span><div class="auth-input-wrap"><i class="fa-regular fa-user"></i><input name="g_father" autocomplete="additional-name"></div></label>
           <label><span>الكنية</span><div class="auth-input-wrap"><i class="fa-regular fa-id-card"></i><input name="g_family" autocomplete="family-name" required></div></label>
           <label><span>المرحلة الدراسية</span><div class="auth-input-wrap"><i class="fa-solid fa-graduation-cap"></i><select name="g_stage" required><option value="">اختر المرحلة</option><option value="التاسع">التاسع</option><option value="بكالوريا علمي">بكالوريا علمي</option><option value="بكالوريا أدبي">بكالوريا أدبي</option><option value="معهد">معهد</option><option value="جامعة">جامعة</option></select></div></label>
+          <label><span>المحافظة</span><div class="auth-input-wrap"><i class="fa-solid fa-location-dot"></i><select name="g_province" required><option value="">اختر المحافظة</option><option>دمشق</option><option>ريف دمشق</option><option>حلب</option><option>حمص</option><option>حماة</option><option>اللاذقية</option><option>طرطوس</option><option>إدلب</option><option>الرقة</option><option>دير الزور</option><option>الحسكة</option><option>درعا</option><option>السويداء</option><option>القنيطرة</option></select></div></label>
+          <label><span>الجنس</span><div class="auth-input-wrap"><i class="fa-solid fa-venus-mars"></i><select name="g_gender" required><option value="">اختر الجنس</option><option>ذكر</option><option>أنثى</option></select></div></label>
           <label><span>كلمة السر</span><div class="auth-input-wrap"><i class="fa-solid fa-lock"></i><input name="g_pass" type="password" autocomplete="new-password" minlength="6" required></div></label>
           <label><span>تأكيد كلمة السر</span><div class="auth-input-wrap"><i class="fa-solid fa-lock"></i><input name="g_pass2" type="password" autocomplete="new-password" minlength="6" required></div></label>
         </div>
         <p id="gMsg" class="auth-message" role="status" aria-live="polite"></p>
-        <div class="auth-actions"><button class="auth-submit" type="submit" id="gSubmit"><i class="fa-solid fa-circle-check"></i><span>حفظ ومتابعة</span></button></div>
+        <div class="auth-actions"><button class="auth-submit" type="submit" id="gSubmit"><i class="fa-solid fa-circle-check"></i><span>تسجيل</span></button></div>
         <p class="auth-switch"><button type="button" id="gOther">استخدام حساب آخر</button></p>
       </form>
     </section>
@@ -364,7 +366,7 @@
   const needsSetup = u => { const isG = u?.app_metadata?.provider === 'google' || (u?.identities || []).some(i => i.provider === 'google'); return isG && !u?.user_metadata?.nabd_setup; };
   const showSetup = user => {
     const m = user.user_metadata || {}, full = String(m.full_name || m.name || '').trim().split(/\s+/);
-    gForm.elements.g_first.value = m.given_name || full[0] || '';
+    gForm.elements.g_first.value = m.given_name || full[0] || String(user.email||'').split('@')[0].replace(/[._-]+/g,' ') || '';
     gForm.elements.g_family.value = m.family_name || full.slice(1).join(' ') || '';
     document.querySelector('#gAccName').textContent = m.full_name || m.name || 'حساب Google';
     document.querySelector('#gAccEmail').textContent = user.email || '';
@@ -380,16 +382,16 @@
   };
   gForm?.addEventListener('submit', async e => {
     e.preventDefault(); gSay('');
-    const f = gForm.elements, first = f.g_first.value.trim(), father = f.g_father.value.trim(), family = f.g_family.value.trim(), stage = f.g_stage.value, p1 = f.g_pass.value, p2 = f.g_pass2.value;
+    const f = gForm.elements, first = f.g_first.value.trim(), father = f.g_father.value.trim(), family = f.g_family.value.trim(), stage = f.g_stage.value, province = f.g_province.value, gender = f.g_gender.value, p1 = f.g_pass.value, p2 = f.g_pass2.value;
     if (!first || !family) return gSay('أدخل الاسم الأول والكنية.');
-    if (!stage) return gSay('اختر المرحلة الدراسية.');
+    if (!stage) return gSay('اختر المرحلة الدراسية.'); if (!province) return gSay('اختر المحافظة.'); if (!gender) return gSay('اختر الجنس.');
     if (p1.length < 6) return gSay('يجب أن تتكون كلمة السر من 6 محارف على الأقل.');
     if (p1 !== p2) { f.g_pass2.focus(); return gSay('كلمتا السر غير متطابقتين.'); }
     const btn = document.querySelector('#gSubmit'); btn.disabled = true;
     try {
-      const { data, error } = await client.auth.updateUser({ password: p1, data: { first_name: first, father_name: father, family_name: family, full_name: (first + ' ' + family).trim(), study_stage: stage, nabd_setup: true } });
+      const { data, error } = await client.auth.updateUser({ password: p1, data: { first_name: first, father_name: father, family_name: family, full_name: (first + ' ' + family).trim(), study_stage: stage, province, gender, nabd_setup: true } });
       if (error) throw error;
-      await saveProfile(data.user, { first_name: first, father_name: father, family_name: family, study_stage: stage });
+      await saveProfile(data.user, { first_name: first, father_name: father, family_name: family, study_stage: stage, province, gender });
       gSay('تم حفظ حسابك، جارٍ الدخول…', true); leaveTo('index.html');
     } catch (err) { console.error(err); gSay(friendlyError(err)); btn.disabled = false; }
   });
