@@ -238,3 +238,7 @@ body .bottom-nav .bottom-link.active span{color:var(--primary,#0b6a3b)!important
 
 /* v204 الشريط السفلي ظاهر بالكامل */
 body .bottom-nav{bottom:0!important;z-index:1000!important;height:calc(72px + env(safe-area-inset-bottom))!important}
+
+/* v205 إصلاح إزاحة الشريط وحذف الأيقونة الذهبية */
+body .bottom-nav{left:0!important;right:0!important;transform:none!important;width:100%!important;max-width:none!important;margin:0!important}
+.nav-bubble{background:var(--primary,#0b6a3b)!important;border:0!important}
