@@ -281,3 +281,7 @@ body[data-page="supervision"] .in-img{align-items:flex-start}
 body[data-page="supervision"] .in-img img{width:170px;height:104px;border-radius:16px}
 body[data-page="supervision"] .in-img>div{display:grid;gap:6px;justify-items:start}
 body[data-page="supervision"] .in-up-status{font-size:11.5px;opacity:.75;line-height:1.6}
+
+/* v216: بطاقة التحقق الداخلية مخفية تماماً عند ظهور مساحة العمل */
+body[data-page="supervision"] #adminLoginScreen.hidden{display:none!important}
+body[data-page="supervision"] #adminWorkspace.hidden{display:none!important}

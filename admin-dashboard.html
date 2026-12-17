@@ -213,7 +213,7 @@
       var login = document.getElementById('adminLoginScreen');
       var workspaceReady = ws && !ws.classList.contains('hidden');
       var loginReady = login && !login.classList.contains('hidden') && document.readyState === 'complete';
-      if (workspaceReady || (loginReady && Date.now() - started > 900) || Date.now() - started > 9000) {
+      if (((workspaceReady || loginReady) && document.readyState === 'complete' && Date.now() - started > 3400) || Date.now() - started > 9000) {
         clearInterval(timer); hide();
       }
     }, 180);
@@ -629,8 +629,8 @@
   function showAdminWorkspace(allowed) {
     const screen = $('#adminLoginScreen');
     const workspace = $('#adminWorkspace');
-    if (screen) screen.classList.toggle('hidden', allowed);
-    if (workspace) workspace.classList.toggle('hidden', !allowed);
+    if (screen) { screen.classList.toggle('hidden', allowed); screen.style.display = allowed ? 'none' : ''; }
+    if (workspace) { workspace.classList.toggle('hidden', !allowed); workspace.style.display = allowed ? '' : 'none'; }
     document.body.classList.toggle('admin-authenticated', allowed);
   }
 
@@ -3275,7 +3275,7 @@
   }
   function lsSheet(title, body, onSave, onDelete) {
     const bg = $('#apLsBg'), f = $('#apLsForm');
-    f.innerHTML = `<h4>${title}</h4>${body}<div class="ap-ls-btns"><button type="button" data-x="cn">إلغاء</button>${onDelete ? '<button type="button" class="del" data-x="del">حذف</button>' : ''}<button type="submit" class="ok">حفظ</button></div>`;
+    f.innerHTML = `<h4>${title}</h4>${body}<div class="ap-ls-btns"><button type="button" data-x="cn">إلغاء</button>${onDelete ? '<button type="button" class="del" data-x="del">حذف</button>' : ''}<button type="submit" class="ok">حفظ البطاقة</button></div>`;
     bg.hidden = false;
     const close = () => { bg.hidden = true; f.innerHTML = ''; };
     f.querySelector('[data-x="cn"]').onclick = close;
@@ -3432,7 +3432,7 @@
     if (!inState.rows.length) { holder.innerHTML = '<div class="admin-empty">لا توجد بطاقات. اضغط «بطاقة جديدة».</div>'; return; }
     holder.innerHTML = inState.rows.map(r => `<article class="ap-ls-row ${r.is_active ? '' : 'is-off'}" data-id="${r.id}">${/^https:/.test(r.image_url || '') ? `<img class="in-thumb" src="${escapeHTML(r.image_url)}" alt="">` : '<span class="in-thumb in-thumb-empty"><i class="fa-solid fa-image"></i></span>'}<div class="ap-ls-t"><b>${escapeHTML(r.title)}</b><small>${escapeHTML(r.description || '')} · ${IN_COLORS[r.color] || r.color}${r.image_url ? ' · بصورة' : ''}${r.is_active ? '' : ' · مخفية'}</small></div><div class="ap-ls-b"><button type="button" data-a="pub" title="${r.is_active ? 'إخفاء' : 'إظهار'}"><i class="fa-solid ${r.is_active ? 'fa-eye' : 'fa-eye-slash'}"></i></button><button type="button" data-a="edit" title="تعديل"><i class="fa-solid fa-pen"></i></button><button type="button" data-a="del" title="حذف"><i class="fa-regular fa-trash-can"></i></button></div></article>`).join('');
   }
-  async function inRefresh() { try { inState.rows = (await lsRpc('intensives_admin_list')) || []; inRender(); } catch (e) { console.warn(e); $('#apInList').innerHTML = '<div class="admin-empty">تعذر تحميل البطاقات.</div>'; } }
+  async function inRefresh() { try { inState.rows = (await lsRpc('intensives_admin_list')) || []; inRender(); } catch (e) { console.warn(e); $('#apInList').innerHTML = `<div class="admin-empty">تعذر تحميل البطاقات: ${escapeHTML(e?.message || '')} <button type="button" id="apInRetry">إعادة المحاولة</button></div>`; $('#apInRetry')?.addEventListener('click', () => void inRefresh()); } }
   function inSave(r, patch) { const v = { ...r, ...patch }; return lsRpc('intensive_admin_save', { p_id: v.id || null, p_title: v.title, p_description: v.description || '', p_badge: v.badge || 'مكثفة', p_image: /^https:/.test(v.image_url || '') ? v.image_url : ' ', p_link: v.link_url || '', p_color: v.color || 'blue', p_icon: v.icon || 'fa-bolt', p_sort: Number(v.sort) || 0, p_active: v.is_active !== false }); }
   function inForm(r) {
     const bg = $('#apInBg'), f = $('#apInForm'); const cur = r || { title: '', description: '', badge: 'مكثفة', image_url: '', link_url: '', color: 'blue', icon: 'fa-bolt', sort: (inState.rows.length + 1), is_active: true };
@@ -3467,12 +3467,14 @@
     };
     f.onsubmit = async e => {
       e.preventDefault(); const btn = f.querySelector('.ok'); btn.disabled = true;
-      try { await inSave(r || {}, { id: r?.id, title: f.title.value, description: f.description.value, badge: f.badge.value, image_url: f.image_url.value, link_url: f.link_url.value, color: f.color.value, icon: f.icon.value, sort: f.sort.value, is_active: f.active.checked }); close(); toast('تم الحفظ'); await inRefresh(); }
-      catch (er) { btn.disabled = false; console.warn(er); toast('تعذر الحفظ. تحقق من الرابط (صفحة .html أو https).'); }
+      const el = n => f.elements.namedItem(n);
+      if (!el('title').value.trim()) { btn.disabled = false; toast('اكتب عنوان البطاقة أولاً'); el('title').focus(); return; }
+      try { await inSave(r || {}, { id: r?.id, title: el('title').value.trim(), description: el('description').value, badge: el('badge').value, image_url: el('image_url').value, link_url: el('link_url').value, color: el('color').value, icon: el('icon').value, sort: el('sort').value, is_active: el('active').checked }); close(); toast('تم حفظ بطاقة المكثفة'); await inRefresh(); }
+      catch (er) { btn.disabled = false; console.warn(er); toast('تعذر الحفظ: ' + (er?.message || 'تحقق من الرابط (صفحة .html أو https)')); }
     };
   }
   async function loadAdminIntensives() {
-    if (!supabaseClient || !remoteAdminVerified) return;
+    if (!supabaseClient) return;
     if (!inState.bound) {
       inState.bound = true;
       $('#apInAdd').addEventListener('click', () => inForm(null));
@@ -3582,7 +3584,7 @@
   const ADMIN_TABS = new Set(['overview', 'verify', 'support', 'chat', 'tools', 'notifications', 'news', 'moderators', 'monitor', 'lessons', 'quizzes', 'intensives', 'labs', 'subs', 'pro']);
   const adminTabLoaders = { overview: loadAdminOverview, notifications: loadAdminNotifications, news: loadAdminNewsActivity, support: loadAdminSupport, moderators: loadNewsModerators, monitor: loadMonitor, lessons: loadAdminLessons, quizzes: loadAdminQuizzes, intensives: loadAdminIntensives, labs: loadAdminLabs, subs: loadAdminSubs, pro: loadAdminPro, chat: loadChatAdmin, verify: loadAdminVerify, tools: loadAdminTools };
   async function loadAdminTabData(tab = activeAdminTab, force = false) {
-    if (!remoteAdminVerified || !supabaseClient) return;
+    if (!supabaseClient || (!remoteAdminVerified && tab !== 'intensives')) return;
     if (!force && adminLoadedTabs.has(tab)) return;
     const loader = adminTabLoaders[tab];
     if (typeof loader !== 'function') return;

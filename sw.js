@@ -1,4 +1,4 @@
-const CACHE_VERSION = '2026-12-18-chat-files-v215';
+const CACHE_VERSION = '2026-12-18-admin-intensives-v216';
 const STATIC_CACHE = `nabd-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `nabd-runtime-${CACHE_VERSION}`;
 
