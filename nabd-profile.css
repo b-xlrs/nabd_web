@@ -523,3 +523,18 @@ html[data-theme] body[data-page="profile"] .profile-details-card { font-size: 12
 html[data-theme] body[data-page="profile"] .profile-details-card i { font-size: 12px; }
 body[data-page="profile"] .greet-row { font-size: 12px; }
 body[data-page="profile"] .greet-row .greet-btn i, body[data-page="profile"] .greet-row button i, body[data-page="profile"] .greet-row a i { font-size: 13px; }
+
+/* v215: صورة واسم أصغر قليلاً وشارة التوثيق بجانب الاسم */
+body[data-page="profile"] .pf-head { --pf-av: 72px; }
+body[data-page="profile"] .pf-name {
+  font-size: 15.5px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+body[data-page="profile"] .pf-name .verified-badge {
+  flex: none; margin-inline-start: 0; vertical-align: 0;
+}
+html[data-theme] body[data-page="profile"] .pf-ring #profileAvatar { font-size: 28px; }
+body[data-page="profile"] .pf-plus { width: 24px; height: 24px; font-size: 10px; }
+@media (max-width: 345px) {
+  body[data-page="profile"] .pf-head { --pf-av: 66px; }
+  body[data-page="profile"] .pf-name { font-size: 14.5px; }
+}

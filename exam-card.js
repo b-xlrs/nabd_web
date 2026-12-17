@@ -210,6 +210,7 @@
     const title = `العدد التنازلي لامتحانات ${info.name} (دورة ${new Date(info.target).getFullYear()})`;
     let sent = false;
     try { sent = !!window.NabdAndroid?.setExamCountdown?.(notifyMode, title, info.target, notifyDetails(info)); } catch { sent = false; }
+    if (sent) { renderBlob().then(blob => blob && toDataUrl(blob)).then(url => { if (url) { try { window.NabdAndroid?.setExamCountdownImage?.(notifyMode, url); } catch { /* الإصدار الأصلي الحالي لا يدعم صورة الإشعار */ } } }).catch(() => {}); }
     if (state) state.textContent = sent
       ? `الإشعار الثابت مفعّل لامتحانات ${info.name}. اسحب لوحة الإشعارات لتشوفه.`
       : 'اختيارك محفوظ، وبيتفعل الإشعار داخل تطبيق نبض التفوق على الجوال.';

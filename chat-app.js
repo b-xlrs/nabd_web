@@ -49,9 +49,12 @@
   const imgOf = body => { const m = IMG_RE.exec(body || ''); return m ? { url: m[1], cap: body.slice(m[0].length) } : null; };
   const ONCE_RE = /^\[\[once:([^\]\s]+)\]\]\s*/;
   const onceOf = body => { const m = ONCE_RE.exec(body || ''); return m ? { path: m[1], cap: body.slice(m[0].length) } : null; };
+  const FILE_RE = /^\[\[file:(https:\/\/vyjosbxjizttdwnrphza\.supabase\.co\/storage\/[^\]|\s]+)\|([^\]|]*)\|(\d+)\]\]\s*/;
+  const fileOf = body => { const m = FILE_RE.exec(body || ''); return m ? { url: m[1], name: decodeURIComponent(m[2] || 'ملف'), size: Number(m[3]) || 0, cap: body.slice(m[0].length) } : null; };
+  const fmtSize = n => n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : n >= 1024 ? `${Math.round(n / 1024)} KB` : `${n} B`;
   const shotOf = body => /^\[\[sys:shot:[0-9a-f-]{36}\]\]$/.test(body || '');
   const onceState = new Map(), onceShots = new Map();
-  const plain = body => window.nabdMentions?.hasToken(body) ? window.nabdMentions.strip(body) : shotOf(body) ? '📸 لقطة شاشة' : onceOf(body) ? '👁 صورة لمرة واحدة' : (() => { const i = imgOf(body); return i ? `📷 ${i.cap || 'صورة'}` : (body || ''); })();
+  const plain = body => window.nabdMentions?.hasToken(body) ? window.nabdMentions.strip(body) : shotOf(body) ? '📸 لقطة شاشة' : onceOf(body) ? '👁 صورة لمرة واحدة' : fileOf(body) ? `📎 ${fileOf(body).name}` : (() => { const i = imgOf(body); return i ? `📷 ${i.cap || 'صورة'}` : (body || ''); })();
   const linkify = text => { const h = esc(text).replace(/(https?:\/\/[^\s<]+)/g, url => `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`); return window.nabdMentions ? window.nabdMentions.render(h) : h; };
   const hueOf = text => { let h = 0; const s = String(text || ''); for (let i = 0; i < s.length; i += 1) h = (h * 31 + s.charCodeAt(i)) % 360; return h; };
   const initials = name => String(name || '?').trim().split(/\s+/).slice(0, 2).map(w => Array.from(w)[0] || '').join('') || '؟';
@@ -332,7 +335,9 @@
       h += `<button type="button" class="quote" data-goto="${esc(m.rid || '')}"><b>${esc(replyName(m, list) || 'رسالة')}</b><span>${esc(plain(m.rbody) || 'رسالة غير متاحة')}</span></button>`;
     }
     { const oc = onceOf(m.body); if (oc) { const seen = onceState.get(m.id) === true; h += mine ? `<div class="once-card ${seen ? 'seen' : ''}"><i>👁</i><b>صورة لمرة واحدة</b><small>${seen ? 'تم فتحها' : 'لم تُفتح بعد'}</small></div>${onceShots.has(m.id) ? `<div class="shot-alert">📸 ${esc(nameOf(cur()?.other || S.view.userId) || 'المستلم')} حاول التقاط لقطة شاشة لصورتك${onceShots.get(m.id) > 1 ? ` (${onceShots.get(m.id)} مرات)` : ''}</div>` : ''}` : `<button type="button" class="once-card ${seen ? 'seen' : ''}" data-once="${esc(m.id)}" ${seen ? 'disabled' : ''}><i>👁</i><b>${seen ? 'فُتحت الصورة' : 'اضغط لعرض الصورة'}</b><small>مرة واحدة فقط</small></button>`; if (oc.cap) h += `<p dir="auto">${linkify(oc.cap)}</p>`; } else
-    { const im = imgOf(m.body); if (im) { h += `<button type="button" class="msg-img" data-img="${esc(im.url)}"><img src="${esc(im.url)}" alt="صورة" loading="lazy" decoding="async"></button>`; if (im.cap) h += `<p dir="auto">${linkify(im.cap)}</p>`; } else h += `<p dir="auto">${linkify(m.body)}</p>`; } }
+    { const fl = fileOf(m.body); const im = fl ? null : imgOf(m.body);
+      if (fl) { h += `<a class="msg-file" href="${esc(fl.url)}" download="${esc(fl.name)}" target="_blank" rel="noopener noreferrer"><span class="msg-file-ico">📄</span><span class="msg-file-copy"><b dir="auto">${esc(fl.name)}</b><small>${fmtSize(fl.size)} • اضغط للتحميل</small></span><span class="msg-file-dl" aria-hidden="true">⬇</span></a>`; if (fl.cap) h += `<p dir="auto">${linkify(fl.cap)}</p>`; }
+      else if (im) { h += `<button type="button" class="msg-img" data-img="${esc(im.url)}"><img src="${esc(im.url)}" alt="صورة" loading="lazy" decoding="async"></button>`; if (im.cap) h += `<p dir="auto">${linkify(im.cap)}</p>`; } else h += `<p dir="auto">${linkify(m.body)}</p>`; } }
     if (pub) {
       const chips = Object.entries(m.reacts || {}).filter(([, n]) => n > 0).map(([e, n]) => `<button type="button" class="react ${m.my === e ? 'me' : ''}" data-react="${e}">${e}<i>${n}</i></button>`).join('');
       if (chips) h += `<div class="reacts">${chips}</div>`;
@@ -592,21 +597,33 @@
 
   /* ───────── المؤلّف ───────── */
   function autosize() { E.input.style.height = 'auto'; E.input.style.height = `${Math.min(140, E.input.scrollHeight)}px`; }
-  function syncSend() { E.sendBtn.disabled = E.input.disabled || (!E.input.value.trim() && !pendImg); const n = E.input.value.length; E.counter.hidden = n < 850; E.counter.textContent = `${n}/1000`; E.counter.classList.toggle('warn', n >= 980); }
+  function syncSend() { E.sendBtn.disabled = E.input.disabled || (!E.input.value.trim() && !pendImg && !pendFile); const n = E.input.value.length; E.counter.hidden = n < 850; E.counter.textContent = `${n}/1000`; E.counter.classList.toggle('warn', n >= 980); }
   let pendImg = null;
-  const clearImg = () => { if (pendImg) URL.revokeObjectURL(pendImg.prev); pendImg = null; $('#imgPrev').hidden = true; $('#imgFile').value = ''; syncSend(); };
+  let pendFile = null;
+  const clearImg = () => { if (pendImg) URL.revokeObjectURL(pendImg.prev); pendImg = null; pendFile = null; $('#imgPrev').hidden = true; $('#imgFile').value = ''; const df = $('#docFile'); if (df) df.value = ''; syncSend(); };
   const shrink = file => new Promise((res, rej) => {
     const url = URL.createObjectURL(file), im = new Image();
     im.onload = () => { const k = Math.min(1, 1280 / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); c.toBlob(b => b ? res(b) : rej(new Error('تعذر معالجة الصورة')), 'image/jpeg', .82); };
     im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('ملف الصورة غير صالح')); }; im.src = url;
   });
   $('#attachBtn').addEventListener('click', () => { if (S.editing) return; $('#imgFile').click(); });
+  $('#fileBtn')?.addEventListener('click', () => { if (S.editing) return; $('#docFile').click(); });
+  $('#docFile')?.addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    if (f.size > 20 * 1024 * 1024) { e.target.value = ''; return toast('حجم الملف أكبر من 20MB'); }
+    clearImg();
+    pendFile = f;
+    $('#imgPrevImg').removeAttribute('src');
+    $('#imgPrevName').textContent = `📎 ${f.name} (${fmtSize(f.size)})`;
+    $('#onceToggle').hidden = true;
+    $('#imgPrev').hidden = false; syncSend(); E.input.focus();
+  });
   $('#imgPrevX').addEventListener('click', clearImg);
   $('#onceToggle').addEventListener('click', () => { if (!pendImg) return; pendImg.once = !pendImg.once; $('#onceToggle').classList.toggle('on', pendImg.once); $('#onceToggle').setAttribute('aria-pressed', String(pendImg.once)); });
   $('#imgFile').addEventListener('change', async e => {
     const f = e.target.files[0]; if (!f) return;
     if (!/^image\//.test(f.type)) { e.target.value = ''; return toast('اختر ملف صورة'); }
-    try { const blob = await shrink(f); pendImg = { blob, prev: URL.createObjectURL(blob), once: false }; { const t = $('#onceToggle'); t.hidden = S.view.type !== 'private'; t.classList.remove('on'); t.setAttribute('aria-pressed', 'false'); } $('#imgPrevImg').src = pendImg.prev; $('#imgPrev').hidden = false; syncSend(); E.input.focus(); }
+    try { const blob = await shrink(f); pendImg = { blob, prev: URL.createObjectURL(blob), once: false }; { const t = $('#onceToggle'); t.hidden = S.view.type !== 'private'; t.classList.remove('on'); t.setAttribute('aria-pressed', 'false'); } $('#imgPrevImg').src = pendImg.prev; $('#imgPrevName').textContent = 'صورة جاهزة للإرسال'; $('#imgPrev').hidden = false; syncSend(); E.input.focus(); }
     catch (err) { toast(err.message || 'تعذر قراءة الصورة'); e.target.value = ''; }
   });
   const withRetry = async fn => { try { return await fn(); } catch (e) { await new Promise(r => setTimeout(r, 700)); return fn(); } };
@@ -615,12 +632,19 @@
     const { error } = await sb.storage.from('chat-once').upload(path, blob, { contentType: 'image/jpeg', upsert: false });
     if (error) throw error; return path;
   }
-  async function uploadChatImage(blob) {
-    const path = `chat/${S.uid}/${uuid()}.jpg`;
-    const { error } = await sb.storage.from('nabd').upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
-    if (error) throw error;
-    return sb.storage.from('nabd').getPublicUrl(path).data.publicUrl;
+  async function uploadToNabd(blob, ext, contentType) {
+    const id = uuid();
+    const paths = [`chat/${S.uid}/${id}.${ext}`, `${S.uid}/chat/${id}.${ext}`, `chat-${S.uid}-${id}.${ext}`];
+    let lastError = null;
+    for (const path of paths) {
+      const { error } = await sb.storage.from('nabd').upload(path, blob, { contentType, cacheControl: '31536000', upsert: false });
+      if (!error) return sb.storage.from('nabd').getPublicUrl(path).data.publicUrl;
+      lastError = error;
+      if (!/row-level security|policy|unauthorized|permission/i.test(String(error.message || error))) break;
+    }
+    throw lastError || new Error('تعذر الرفع');
   }
+  const uploadChatImage = blob => uploadToNabd(blob, 'jpg', 'image/jpeg');
   const isTouch = matchMedia('(pointer:coarse)').matches;
   let lastTypingSent = 0;
   E.input.addEventListener('input', () => {
@@ -634,8 +658,16 @@
   const holdKb = e => { kbOpen = document.activeElement === E.input; if (kbOpen) e.preventDefault(); };
   E.sendBtn.addEventListener('pointerdown', holdKb); E.sendBtn.addEventListener('mousedown', holdKb);
   E.composer.addEventListener('submit', () => { if (kbOpen || document.activeElement === E.input) { kbOpen = false; [0, 120, 400].forEach(d => setTimeout(() => { try { E.input.focus({ preventScroll: true }); } catch { /* تجاهل */ } }, d)); } });
-  E.composer.addEventListener('submit', event => { event.preventDefault(); let text = E.input.value.trim(); text = window.nabdMentions ? window.nabdMentions.encode(E.input, text) : text; if (text.length > 1000) return toast('الرسالة طويلة بسبب الإشارات'); if (!text && !pendImg) return; if (S.editing) return void submitEdit(text);
-    if (!pendImg) return void sendMessage(text);
+  E.composer.addEventListener('submit', event => { event.preventDefault(); let text = E.input.value.trim(); text = window.nabdMentions ? window.nabdMentions.encode(E.input, text) : text; if (text.length > 1000) return toast('الرسالة طويلة بسبب الإشارات'); if (!text && !pendImg && !pendFile) return; if (S.editing) return void submitEdit(text);
+    if (!pendImg && !pendFile) return void sendMessage(text);
+    if (pendFile) {
+      const f = pendFile; E.sendBtn.disabled = true; toast('جارٍ رفع الملف…');
+      const ext = (f.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin';
+      withRetry(() => uploadToNabd(f, ext, f.type || 'application/octet-stream'))
+        .then(url => { clearImg(); void sendMessage(`[[file:${url}|${encodeURIComponent(f.name)}|${f.size}]]${text ? '\n' + text : ''}`.slice(0, 1000)); })
+        .catch(err => { syncSend(); toast(errText(err)); });
+      return;
+    }
     const img = pendImg; E.sendBtn.disabled = true; toast('جارٍ رفع الصورة…');
     const once = img.once && S.view.type === 'private';
     withRetry(() => once ? uploadOnceImage(img.blob) : uploadChatImage(img.blob)).then(ref => { clearImg(); void sendMessage(`[[${once ? 'once' : 'img'}:${ref}]]${text ? '\n' + text : ''}`.slice(0, 1000), once ? { once: ref } : {}); }).catch(err => { syncSend(); toast(errText(err)); });
@@ -677,7 +709,7 @@
   }
   $('#ctxCancel').addEventListener('click', () => { const wasEdit = !!S.editing; resetComposer(); if (wasEdit) { E.input.value = ''; autosize(); syncSend(); } });
   function startReply(msg) { S.editing = null; S.replyTo = msg; setContext('reply', msg); E.sendBtn.classList.remove('edit'); E.sendBtn.innerHTML = ic('send'); E.input.focus(); }
-  function startEdit(msg) { if (imgOf(msg.body)) return toast('لا يمكن تعديل رسالة صورة'); S.replyTo = null; S.editing = msg; setContext('edit', msg); E.input.value = window.nabdMentions ? window.nabdMentions.decode(E.input, msg.body) : msg.body; autosize(); syncSend(); E.sendBtn.classList.add('edit'); E.sendBtn.innerHTML = ic('check'); E.input.focus(); }
+  function startEdit(msg) { if (imgOf(msg.body) || fileOf(msg.body)) return toast('لا يمكن تعديل رسالة مرفقة'); S.replyTo = null; S.editing = msg; setContext('edit', msg); E.input.value = window.nabdMentions ? window.nabdMentions.decode(E.input, msg.body) : msg.body; autosize(); syncSend(); E.sendBtn.classList.add('edit'); E.sendBtn.innerHTML = ic('check'); E.input.focus(); }
 
   async function sendMessage(text, opts = {}) {
     const c = cur(); if (!c) return;
