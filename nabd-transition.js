@@ -71,11 +71,21 @@
       return 'M0 ' + H + ' V' + r + ' Q0 0 ' + r + ' 0 H' + (W - r) +
              ' Q' + W + ' 0 ' + W + ' ' + r + ' V' + H + ' Z';
     }
-    var half = 44, depth = 34;
-    return 'M0 ' + H + ' V' + r + ' Q0 0 ' + r + ' 0 H' + (cx - half) +
-           ' C' + (cx - 32) + ' 0 ' + (cx - 30) + ' ' + depth + ' ' + cx + ' ' + depth +
-           ' C' + (cx + 30) + ' ' + depth + ' ' + (cx + 32) + ' 0 ' + (cx + half) + ' 0' +
-           ' H' + (W - r) + ' Q' + W + ' 0 ' + W + ' ' + r + ' V' + H + ' Z';
+    /* عند القسمين الطرفيين (الدردشة/حسابي) وعلى الشاشات الضيقة يخرج التجويف
+       عن حافة الشريط فيرسم انبعاجاً صغيراً زائداً بالزاوية؛ نضيّقه على مقاس
+       المسافة المتاحة ونلغي استدارة الزاوية القريبة منه. */
+    var half = Math.max(30, Math.min(44, cx - 2, W - cx - 2)), depth = 34;
+    var s = half / 44, left = cx - half, right = cx + half;
+    var start = left > r
+      ? 'M0 ' + H + ' V' + r + ' Q0 0 ' + r + ' 0 H' + left
+      : 'M0 ' + H + ' V0 H' + left;
+    var end = right < W - r
+      ? ' H' + (W - r) + ' Q' + W + ' 0 ' + W + ' ' + r + ' V' + H + ' Z'
+      : ' H' + W + ' V' + H + ' Z';
+    return start +
+           ' C' + (cx - 32 * s) + ' 0 ' + (cx - 30 * s) + ' ' + depth + ' ' + cx + ' ' + depth +
+           ' C' + (cx + 30 * s) + ' ' + depth + ' ' + (cx + 32 * s) + ' 0 ' + right + ' 0' +
+           end;
   }
 
   function slidePage(fromIndex, toIndex) {
@@ -111,8 +121,10 @@
 
     var active = nav.querySelector('.bottom-link.active');
     if (!active) {
+      /* صفحة مساعد نبض جزء من قسم الذكاء الاصطناعي، فتقف الفقاعة على AI */
+      var activePage = page === 'assistant.html' ? 'ai.html' : page;
       active = links.filter(function (a) {
-        return (a.getAttribute('href') || '').split('/').pop() === page;
+        return (a.getAttribute('href') || '').split('/').pop() === activePage;
       })[0] || null;
       if (active) active.classList.add('active');
     }
