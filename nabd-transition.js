@@ -80,6 +80,6 @@
     addEventListener('resize', function () { var a = nav.querySelector('.bottom-link.active') || links[0]; cx = centerOf(a); paint(cx); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 60); });
-  else setTimeout(init, 60);
+  else { setTimeout(init, 60); setTimeout(function(){var n=document.getElementById('bottomNav'); if(n){delete n.dataset.notch; var b=n.querySelector('.nav-bubble'),v=n.querySelector('.nav-notch-svg'); if(b)b.remove(); if(v)v.remove();} init();},700); }
   new MutationObserver(function () { init(); }).observe(document.body, { childList: true, subtree: false });
 })();

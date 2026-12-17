@@ -224,3 +224,8 @@ body .bottom-nav{background:transparent!important;box-shadow:none!important;bord
 body .bottom-nav .bottom-link{z-index:2}
 body .bottom-nav .bottom-link.active::before,body .bottom-nav .bottom-link.active::after{display:none!important;content:none!important}
 body .bottom-nav .bottom-link.active i,body .bottom-nav .bottom-link.active svg{opacity:0!important;transform:none!important}
+
+/* v201 توسيط الشريط وإظهار أيقونة الفقاعة */
+body .bottom-nav{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:100%!important;max-width:560px!important}
+.nav-bubble i{font-family:"Font Awesome 6 Free","Font Awesome 5 Free"!important;font-weight:900!important;font-style:normal!important;display:block!important;line-height:1!important}
+.nav-bubble svg{display:block!important;fill:#fff!important}
