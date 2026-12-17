@@ -181,3 +181,14 @@ body .bottom-nav .bottom-link.active span{opacity:1;transform:translateY(-1px);f
 body .bottom-nav .bottom-link.active::after{content:""!important;display:block!important;position:absolute;bottom:4px;left:50%;width:5px;height:5px;border-radius:50%;background:#fff;transform:translateX(-50%);box-shadow:0 0 8px rgba(255,255,255,.9)}
 @keyframes nabd-nav-pop{0%{transform:translateY(2px) scale(.8)}55%{transform:translateY(-6px) scale(1.25)}100%{transform:translateY(-3px) scale(1.14)}}
 @media (prefers-reduced-motion:reduce){body .bottom-nav .bottom-link.active i,body .bottom-nav .bottom-link.active svg{animation:none!important}}
+
+/* v197 شريط بتجويف حول القسم المختار (نفس الصورة) */
+body .bottom-nav{left:0!important;right:0!important;bottom:0!important;width:100%!important;max-width:none!important;height:calc(74px + env(safe-area-inset-bottom))!important;padding:10px 6px calc(8px + env(safe-area-inset-bottom))!important;border-radius:26px 26px 0 0!important;border:0!important;background:var(--surface,#fff)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 -10px 30px rgba(0,0,0,.12)!important;overflow:visible!important}
+body .bottom-nav .bottom-link{background:transparent!important;box-shadow:none!important;overflow:visible!important;transition:color .3s ease!important}
+body .bottom-nav .bottom-link i,body .bottom-nav .bottom-link svg{position:relative;z-index:2;transition:transform .4s cubic-bezier(.34,1.56,.64,1),color .3s ease!important}
+body .bottom-nav .bottom-link span{opacity:.8}
+body .bottom-nav .bottom-link.active{background:transparent!important;box-shadow:none!important;color:var(--primary,#0b6a3b)!important}
+body .bottom-nav .bottom-link.active::before{content:""!important;display:block!important;position:absolute;top:-34px;left:50%;width:76px;height:76px;border-radius:50%;background:var(--bg,var(--surface,#fff));transform:translateX(-50%);z-index:0}
+body .bottom-nav .bottom-link.active::after{content:""!important;display:block!important;position:absolute;top:-28px;left:50%;width:62px;height:62px;border-radius:50%;background:linear-gradient(145deg,color-mix(in srgb,var(--primary,#0b6a3b) 75%,#fff),var(--primary,#0b6a3b));transform:translateX(-50%);box-shadow:0 12px 24px -8px var(--primary,#0b6a3b);z-index:1;bottom:auto}
+body .bottom-nav .bottom-link.active i,body .bottom-nav .bottom-link.active svg{transform:translateY(-26px) scale(1.15)!important;color:#fff!important;animation:nabd-nav-pop .45s cubic-bezier(.34,1.56,.64,1)}
+body .bottom-nav .bottom-link.active span{transform:translateY(14px);opacity:1;font-weight:900!important;color:var(--primary,#0b6a3b)!important}

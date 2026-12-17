@@ -1,4 +1,4 @@
-const CACHE_VERSION = '2026-12-17-bottom-nav-fx-v196';
+const CACHE_VERSION = '2026-12-17-notch-nav-intensives-v197';
 const STATIC_CACHE = `nabd-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `nabd-runtime-${CACHE_VERSION}`;
 

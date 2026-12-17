@@ -3409,10 +3409,10 @@
     $('#inFile').onchange = async e => {
       const file = e.target.files[0]; if (!file) return; const btn = f.querySelector('.ok'); btn.disabled = true; const st = $('#inUpStatus'); if (st) st.textContent = 'جارٍ رفع الصورة…';
       try {
-        const blob = await inShrink(file); const { data: u } = await supabaseClient.auth.getUser(); const uid = u?.user?.id; const path = `news/${uid}/intensive-${Date.now()}.jpg`;
+        const blob = await inShrink(file); const { data: u } = await supabaseClient.auth.getUser(); const uid = u?.user?.id; const path = `intensives/${uid}/intensive-${Date.now()}.jpg`;
         const { error } = await supabaseClient.storage.from('nabd').upload(path, blob, { contentType: 'image/jpeg', upsert: false }); if (error) throw error;
         const url = supabaseClient.storage.from('nabd').getPublicUrl(path).data.publicUrl; f.image_url.value = url; $('#inPrev').src = url; $('#inPrev').hidden = false; $('#inClear').hidden = false; if (st) st.textContent = 'تم رفع الصورة، اضغط حفظ لتظهر على البطاقة';
-      } catch (er) { console.warn(er); if (st) st.textContent = 'تعذر رفع الصورة، حاول مجدداً'; toast('تعذر رفع الصورة'); } finally { btn.disabled = false; }
+      } catch (er) { console.warn(er); if (st) st.textContent = 'تعذر رفع الصورة: ' + (er && er.message ? er.message : 'حاول مجدداً'); toast('تعذر رفع الصورة'); } finally { btn.disabled = false; }
     };
     f.onsubmit = async e => {
       e.preventDefault(); const btn = f.querySelector('.ok'); btn.disabled = true;

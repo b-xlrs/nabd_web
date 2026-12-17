@@ -148,3 +148,9 @@ body[data-page="home"] .nx-core,body[data-page="home"] .nx-grid>.nx-tile{border-
 body[data-page="home"] .nx-carousel{margin-inline:-12px}
 body[data-page="home"] .nx-track{padding-inline:12px;scroll-padding-inline:12px}
 body[data-page="home"] .nx-slide{border-radius:20px!important}
+
+/* v197 بطاقات مكثفات أكبر */
+body[data-page="home"] .nx-slide{min-height:190px!important;padding:22px!important;border-radius:26px!important}
+body[data-page="home"] .nx-slide-copy b{font-size:23px!important}
+body[data-page="home"] .nx-slide-copy small{font-size:14px!important;line-height:1.7!important}
+body[data-page="home"] .nx-slide img{width:100%;height:100%;object-fit:cover}
