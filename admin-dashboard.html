@@ -169,6 +169,7 @@
 @media(max-width:520px){.admin-sections-menu-panel{width:min(88vw,340px)!important;border-radius:20px 0 0 20px!important}.admin-sections-menu-panel .admin-tab{min-height:44px!important}}
 @media(prefers-reduced-motion:reduce){.admin-sections-menu-panel,.admin-sections-scrim{transition:none!important}}
 
+.in-img img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;display:block}.in-thumb{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;flex:0 0 auto}
 </style>
   <link rel="stylesheet" href="assets/bundle/nabd-theme.9fcd0995.css">
   <script src="assets/bundle/nabd-navigation.73210ac4.js"></script>
@@ -3386,10 +3387,15 @@
   const inState = { rows: [], bound: false };
   const IN_COLORS = { blue: 'أزرق', teal: 'تيل', violet: 'بنفسجي', orange: 'برتقالي', pink: 'وردي', green: 'أخضر' };
   const IN_ICONS = { 'fa-bolt': 'برق', 'fa-square-root-variable': 'رياضيات', 'fa-flask': 'علوم', 'fa-book-open': 'كتاب', 'fa-atom': 'فيزياء', 'fa-dna': 'أحياء', 'fa-language': 'لغات', 'fa-star': 'نجمة', 'fa-fire': 'نار', 'fa-bullhorn': 'إعلان' };
-  async function inShrink(file, max = 1100) {
-    const bmp = await createImageBitmap(file); const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
-    const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k); cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
-    return await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.82));
+  async function inShrink(file) {
+    /* قصّ مركزي 16:9 ثم تصغير إلى 1280×720 لتملأ بطاقة الرئيسية تماماً */
+    const bmp = await createImageBitmap(file);
+    const target = 16 / 9; let sw = bmp.width, sh = bmp.height;
+    if (sw / sh > target) sw = Math.round(sh * target); else sh = Math.round(sw / target);
+    const sx = Math.round((bmp.width - sw) / 2), sy = Math.round((bmp.height - sh) / 2);
+    const cv = document.createElement('canvas'); cv.width = 1280; cv.height = 720;
+    cv.getContext('2d').drawImage(bmp, sx, sy, sw, sh, 0, 0, 1280, 720);
+    return await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.85));
   }
   function inRender() {
     const holder = $('#apInList');
@@ -3401,7 +3407,7 @@
   function inForm(r) {
     const bg = $('#apInBg'), f = $('#apInForm'); const cur = r || { title: '', description: '', badge: 'مكثفة', image_url: '', link_url: '', color: 'blue', icon: 'fa-bolt', sort: (inState.rows.length + 1), is_active: true };
     const opts = (obj, sel) => Object.entries(obj).map(([k, v]) => `<option value="${k}" ${sel === k ? 'selected' : ''}>${v}</option>`).join('');
-    f.innerHTML = `<h4>${r ? 'تعديل البطاقة' : 'بطاقة جديدة'}</h4><label>العنوان</label><input name="title" required maxlength="100" value="${escapeHTML(cur.title)}"><label>الوصف</label><textarea name="description" maxlength="240" rows="2">${escapeHTML(cur.description || '')}</textarea><label>الشارة (نص صغير فوق البطاقة)</label><input name="badge" maxlength="24" value="${escapeHTML(cur.badge || 'مكثفة')}"><label>صورة البطاقة (تظهر على بطاقة المكثفات في الرئيسية)</label><div class="in-img"><img id="inPrev" alt="" ${cur.image_url ? `src="${escapeHTML(cur.image_url)}"` : 'hidden'}><div><input type="file" id="inFile" accept="image/*"><small id="inUpStatus" class="in-up-status">اختر صورة وسيتم رفعها وضغطها تلقائياً</small><button type="button" id="inClear" ${cur.image_url ? '' : 'hidden'}>إزالة الصورة</button></div></div><input name="image_url" type="hidden" value="${escapeHTML(cur.image_url || '')}"><label>الرابط عند الضغط (صفحة مثل intensive-math.html أو رابط https)</label><input name="link_url" maxlength="300" dir="ltr" value="${escapeHTML(cur.link_url || '')}" placeholder="intensive-math.html"><div class="qz-grid"><div><label>اللون</label><select name="color">${opts(IN_COLORS, cur.color)}</select></div><div><label>الأيقونة</label><select name="icon">${opts(IN_ICONS, cur.icon)}</select></div><div><label>الترتيب</label><input name="sort" type="number" value="${cur.sort ?? 0}"></div></div><label class="qz-chk"><input type="checkbox" name="active" ${cur.is_active ? 'checked' : ''}> ظاهرة في الرئيسية</label><div class="ap-ls-btns"><button type="button" data-x="cn">إلغاء</button><button type="submit" class="ok">حفظ</button></div>`;
+    f.innerHTML = `<h4>${r ? 'تعديل البطاقة' : 'بطاقة جديدة'}</h4><label>العنوان</label><input name="title" required maxlength="100" value="${escapeHTML(cur.title)}"><label>الوصف</label><textarea name="description" maxlength="240" rows="2">${escapeHTML(cur.description || '')}</textarea><label>الشارة (نص صغير فوق البطاقة)</label><input name="badge" maxlength="24" value="${escapeHTML(cur.badge || 'مكثفة')}"><label>صورة البطاقة (تظهر على بطاقة المكثفات في الرئيسية)</label><div class="in-img"><img id="inPrev" alt="" ${cur.image_url ? `src="${escapeHTML(cur.image_url)}"` : 'hidden'}><div><input type="file" id="inFile" accept="image/*"><small id="inUpStatus" class="in-up-status">اختر صورة وستُقصّ تلقائياً بمقاس 16:9 (الأفضل 1280×720) وسيتم رفعها وضغطها تلقائياً</small><button type="button" id="inClear" ${cur.image_url ? '' : 'hidden'}>إزالة الصورة</button></div></div><input name="image_url" type="hidden" value="${escapeHTML(cur.image_url || '')}"><label>الرابط عند الضغط (صفحة مثل intensive-math.html أو رابط https)</label><input name="link_url" maxlength="300" dir="ltr" value="${escapeHTML(cur.link_url || '')}" placeholder="intensive-math.html"><div class="qz-grid"><div><label>اللون</label><select name="color">${opts(IN_COLORS, cur.color)}</select></div><div><label>الأيقونة</label><select name="icon">${opts(IN_ICONS, cur.icon)}</select></div><div><label>الترتيب</label><input name="sort" type="number" value="${cur.sort ?? 0}"></div></div><label class="qz-chk"><input type="checkbox" name="active" ${cur.is_active ? 'checked' : ''}> ظاهرة في الرئيسية</label><div class="ap-ls-btns"><button type="button" data-x="cn">إلغاء</button><button type="submit" class="ok">حفظ</button></div>`;
     bg.hidden = false;
     const close = () => { bg.hidden = true; f.innerHTML = ''; };
     f.querySelector('[data-x="cn"]').onclick = close; bg.onclick = e => { if (e.target === bg) close(); };
