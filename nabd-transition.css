@@ -104,7 +104,6 @@ html.snow-on body .bottom-nav::before{
 }
 /* قبعة ثلج فوق أيقونات الشريط السفلي */
 html.snow-on body .bottom-nav .bottom-link i{position:relative!important;overflow:visible!important}
-html.snow-on body .bottom-nav .bottom-link i::before,
 html.snow-on body .bottom-nav .bottom-link:has(svg)::before{
   content:""!important;position:absolute!important;z-index:3!important;pointer-events:none!important;
   width:30px!important;height:13px!important;left:50%!important;transform:translateX(-50%)!important;
@@ -114,7 +113,6 @@ html.snow-on body .bottom-nav .bottom-link:has(svg)::before{
     radial-gradient(ellipse 11px 7px at 88% 100%,#fff 60%,rgba(190,222,248,.9) 78%,transparent 86%)!important;
   filter:drop-shadow(0 1px 1px rgba(120,175,220,.6));
 }
-html.snow-on body .bottom-nav .bottom-link i::before{top:-7px!important}
 html.snow-on body .bottom-nav .bottom-link:has(svg)::before{top:1px!important}
 /* قبعة ثلج فوق أيقونات بطاقات الأقسام بكل التطبيق */
 html.snow-on .nx-ico,html.snow-on .service-icon,html.snow-on .study-card-icon,html.snow-on .journey-card-icon,
@@ -145,11 +143,10 @@ body .bottom-nav .bottom-link:nth-child(3) i{width:26px!important;height:24px!im
 body .bottom-nav .bottom-link:nth-child(3).active i{color:#fff!important;-webkit-text-fill-color:#fff!important}
 body .bottom-nav .bottom-link:nth-child(3) span{position:static!important;top:auto!important;font-size:10px!important;color:currentColor!important}
 html.snow-on body .bottom-nav::before{top:-5px!important;height:9px!important;opacity:.9!important}
-html.snow-on body .bottom-nav .bottom-link i::before{width:20px!important;height:8px!important;top:-4px!important}
 html.snow-on body .bottom-nav .bottom-link:has(svg)::before{width:20px!important;height:8px!important}
 
 /* v192: حذف الثلج المتراكم نهائياً — يبقى التساقط فقط */
-html.snow-on body .bottom-nav::before,html.snow-on body .bottom-nav .bottom-link i::before,
+html.snow-on body .bottom-nav::before,
 html.snow-on body .bottom-nav .bottom-link:has(svg)::before,
 html.snow-on .nx-ico::before,html.snow-on .service-icon::before,html.snow-on .study-card-icon::before,
 html.snow-on .journey-card-icon::before,html.snow-on .home-tool-icon::before,html.snow-on .reference-card-icon::before,
@@ -354,3 +351,107 @@ body[data-page="supervision"],body[data-page="premium-admin"]{padding-bottom:env
   .nabd-slide-in{animation:none!important}
   body .bottom-nav .bottom-link{transition:none!important}
 }
+
+/* ===== v209: شريط سفلي نظيف نهائي — بلا فقاعة/تجويف/دائرة ذهبية =====
+   محدّدات بـ #bottomNav لتتفوق على قواعد الثيمات والنسخ القديمة المتعارضة. */
+body #bottomNav.bottom-nav{
+  position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;
+  transform:none!important;width:100%!important;max-width:none!important;margin:0!important;
+  height:calc(66px + env(safe-area-inset-bottom))!important;min-height:66px!important;
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important;
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;align-items:stretch!important;
+  background:var(--surface,#fff)!important;border:0!important;border-top:1px solid var(--line,rgba(120,180,150,.25))!important;
+  border-radius:18px 18px 0 0!important;box-shadow:0 -6px 22px rgba(0,0,0,.10)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:visible!important;z-index:1000!important;
+  view-transition-name:none!important;contain:layout style;
+}
+body #bottomNav.bottom-nav::before,body #bottomNav.bottom-nav::after{display:none!important;content:none!important}
+body #bottomNav .nav-bubble,body #bottomNav .nav-notch-svg{display:none!important}
+body #bottomNav .bottom-link{
+  position:relative!important;z-index:1!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;gap:3px!important;
+  width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:5px 2px!important;
+  border:0!important;border-radius:14px!important;background:transparent!important;box-shadow:none!important;transform:none!important;
+  color:var(--muted,#7a8a82)!important;font-size:10.5px!important;font-weight:700!important;line-height:1.15!important;
+  text-decoration:none!important;overflow:visible!important;white-space:nowrap!important;opacity:1!important;
+  transition:background-color .18s ease,color .18s ease!important;animation:none!important;
+}
+body #bottomNav .bottom-link::before,body #bottomNav .bottom-link::after{display:none!important;content:none!important}
+body #bottomNav .bottom-link i,body #bottomNav .bottom-link svg{
+  display:grid!important;place-items:center!important;width:24px!important;height:24px!important;margin:0!important;
+  border:0!important;border-radius:0!important;background:none!important;background-image:none!important;
+  -webkit-background-clip:border-box!important;background-clip:border-box!important;
+  -webkit-text-fill-color:currentColor!important;color:currentColor!important;
+  font-size:20px!important;line-height:1!important;filter:none!important;box-shadow:none!important;
+  transform:none!important;animation:none!important;opacity:1!important;transition:color .18s ease!important;
+}
+body #bottomNav .bottom-link span{
+  position:static!important;display:block!important;max-width:100%!important;margin:0!important;padding:0!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+  color:currentColor!important;font-size:10.5px!important;font-weight:700!important;line-height:1.15!important;
+  opacity:1!important;transform:none!important;transition:color .18s ease!important;
+}
+body #bottomNav .bottom-link.active{
+  background:color-mix(in srgb,var(--primary,#0b6a3b) 13%,transparent)!important;
+  color:var(--primary,#0b6a3b)!important;box-shadow:none!important;
+}
+body #bottomNav .bottom-link.active i,body #bottomNav .bottom-link.active svg,
+body #bottomNav .bottom-link.active span{
+  color:var(--primary,#0b6a3b)!important;-webkit-text-fill-color:var(--primary,#0b6a3b)!important;
+  opacity:1!important;transform:none!important;background:none!important;background-image:none!important;
+}
+body #bottomNav .bottom-link.active span{font-weight:900!important}
+body #bottomNav .bottom-link:active{transform:none!important;background:color-mix(in srgb,var(--primary,#0b6a3b) 18%,transparent)!important}
+body #bottomNav .bottom-link .badge{
+  position:absolute!important;top:2px!important;inset-inline-end:calc(50% - 24px)!important;
+  min-width:17px!important;height:17px!important;padding:0 4px!important;border-radius:99px!important;
+  display:grid!important;place-items:center!important;font-size:10px!important;font-weight:900!important;
+}
+body #bottomNav .bottom-link .badge[hidden]{display:none!important}
+body{padding-bottom:calc(78px + env(safe-area-inset-bottom))!important}
+body[data-page="chat"]{padding-bottom:0!important}
+html.nabd-nav-hidden body #bottomNav.bottom-nav,
+body[data-page="settings"] #bottomNav.bottom-nav,
+body[data-page="news"] #bottomNav.bottom-nav,
+body[data-page="supervision"] #bottomNav.bottom-nav,
+body[data-page="premium-admin"] #bottomNav.bottom-nav{display:none!important}
+html.nabd-nav-hidden body,body[data-page="settings"],body[data-page="news"],
+body[data-page="supervision"],body[data-page="premium-admin"]{padding-bottom:env(safe-area-inset-bottom)!important}
+
+/* ===== v210: تأثير الانزلاق — تجويف + فقاعة خضراء فوق الشريط النظيف ===== */
+body #bottomNav.bottom-nav{
+  height:calc(72px + env(safe-area-inset-bottom))!important;min-height:72px!important;
+  padding:16px 8px calc(7px + env(safe-area-inset-bottom))!important;
+}
+body #bottomNav.bottom-nav.has-notch{
+  background:transparent!important;border-top:0!important;box-shadow:none!important;border-radius:0!important;
+}
+body #bottomNav .nav-notch-svg{
+  display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  z-index:0!important;pointer-events:none!important;filter:drop-shadow(0 -6px 16px rgba(0,0,0,.13))!important;
+}
+body #bottomNav .nav-notch-svg path{
+  fill:var(--surface,#fff)!important;
+  stroke:color-mix(in srgb,#0b6a3b 16%,transparent)!important;stroke-width:1!important;
+}
+body #bottomNav .nav-bubble{
+  display:grid!important;place-items:center!important;position:absolute!important;top:-18px!important;left:50%;
+  width:54px!important;height:54px!important;margin-left:-27px!important;border-radius:50%!important;z-index:2!important;
+  background:linear-gradient(145deg,#128a4d,#0b6a3b 60%,#084f2c)!important;
+  border:3px solid var(--surface,#fff)!important;box-shadow:0 10px 22px rgba(8,79,44,.35)!important;
+  color:#fff!important;pointer-events:none!important;will-change:left,transform;
+}
+body #bottomNav .nav-bubble i,body #bottomNav .nav-bubble svg{
+  display:grid!important;place-items:center!important;width:25px!important;height:25px!important;margin:0!important;
+  border:0!important;border-radius:0!important;background:none!important;background-image:none!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:22px!important;line-height:1!important;
+  opacity:1!important;transform:none!important;filter:none!important;box-shadow:none!important;
+}
+body #bottomNav .bottom-link{justify-content:flex-end!important}
+body #bottomNav.has-notch .bottom-link.active{background:transparent!important;color:#0b6a3b!important}
+body #bottomNav.has-notch .bottom-link.active i,body #bottomNav.has-notch .bottom-link.active svg{opacity:0!important}
+body #bottomNav.has-notch .bottom-link.active span{color:#0b6a3b!important;-webkit-text-fill-color:#0b6a3b!important;font-weight:900!important}
+body{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
+body[data-page="chat"]{padding-bottom:0!important}
+html.nabd-nav-hidden body,body[data-page="settings"],body[data-page="news"],
+body[data-page="supervision"],body[data-page="premium-admin"]{padding-bottom:env(safe-area-inset-bottom)!important}

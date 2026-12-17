@@ -40,12 +40,10 @@
   addEventListener('pageshow', clear);
 })();
 
-/* v207: شريط سفلي بتأثير انتقال مضبوط — تجويف SVG + فقاعة تنزلق للقسم الحالي،
-   مع انزلاق خفيف لمحتوى الصفحة باتجاه التنقل.
+/* v210: شريط سفلي بتأثير انزلاق — تجويف SVG + فقاعة خضراء تنزلق للقسم الحالي،
+   فوق قاعدة نظيفة: أيقونات ظاهرة، بلا دائرة ذهبية، وبلا قواعد ثيمات متعارضة.
    يظهر في الدردشة والرئيسية والذكاء الاصطناعي والملف الشخصي وبقية الأقسام،
-   ويختفي في الإعدادات وبوابة المشرفين والأخبار.
-   إصلاحات عن النسخة القديمة: تهيئة واحدة فقط بلا حذف وإعادة إنشاء، بلا مراقب دائم،
-   الفقاعة بلون التطبيق الأساسي لا ذهبية، والموضع يُحفظ كنسبة من العرض. */
+   ويختفي في الإعدادات وبوابة المشرفين والأخبار. */
 (function () {
   'use strict';
   var HIDDEN_PAGES = {
@@ -55,6 +53,7 @@
     'supervision.html': true,
     'premium-admin.html': true
   };
+  var ORDER = { 'chat.html': 0, 'ai.html': 1, 'assistant.html': 1, 'index.html': 2, 'news.html': 3, 'profile.html': 4 };
   var page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   if (!/\.html$/.test(page)) page = 'index.html';
   var hidden = !!HIDDEN_PAGES[page];
@@ -64,6 +63,27 @@
   var reduceMotion = false;
   try { reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
   var ease = function (k) { return 1 - Math.pow(1 - k, 3); };
+  var toIndex = ORDER[page];
+
+  var stored = null;
+  try {
+    stored = JSON.parse(sessionStorage.getItem('nabd_nav_from') || 'null');
+    sessionStorage.removeItem('nabd_nav_from');
+  } catch (e) {}
+
+  /* انزلاق محتوى الصفحة باتجاه القسم الجديد */
+  if (!reduceMotion && stored && typeof stored.index === 'number' &&
+      typeof toIndex === 'number' && stored.index !== toIndex && page !== 'chat.html') {
+    var slide = function () {
+      var main = document.querySelector('.app, main, .main-content');
+      if (!main) return;
+      main.style.setProperty('--nabd-slide-x', (toIndex > stored.index ? -18 : 18) + 'px');
+      main.classList.add('nabd-slide-in');
+      setTimeout(function () { main.classList.remove('nabd-slide-in'); }, 380);
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', slide);
+    else slide();
+  }
 
   function notchPath(cx, W, H, dip) {
     var r = 20;
@@ -71,40 +91,23 @@
       return 'M0 ' + H + ' V' + r + ' Q0 0 ' + r + ' 0 H' + (W - r) +
              ' Q' + W + ' 0 ' + W + ' ' + r + ' V' + H + ' Z';
     }
-    /* عند القسمين الطرفيين (الدردشة/حسابي) وعلى الشاشات الضيقة يخرج التجويف
-       عن حافة الشريط فيرسم انبعاجاً صغيراً زائداً بالزاوية؛ نضيّقه على مقاس
-       المسافة المتاحة ونلغي استدارة الزاوية القريبة منه. */
-    var half = Math.max(30, Math.min(44, cx - 2, W - cx - 2)), depth = 34;
-    var s = half / 44, left = cx - half, right = cx + half;
-    var start = left > r
-      ? 'M0 ' + H + ' V' + r + ' Q0 0 ' + r + ' 0 H' + left
-      : 'M0 ' + H + ' V0 H' + left;
-    var end = right < W - r
-      ? ' H' + (W - r) + ' Q' + W + ' 0 ' + W + ' ' + r + ' V' + H + ' Z'
-      : ' H' + W + ' V' + H + ' Z';
-    return start +
-           ' C' + (cx - 32 * s) + ' 0 ' + (cx - 30 * s) + ' ' + depth + ' ' + cx + ' ' + depth +
-           ' C' + (cx + 30 * s) + ' ' + depth + ' ' + (cx + 32 * s) + ' 0 ' + right + ' 0' +
-           end;
+    /* التجويف ينضغط عند الطرفين حتى لا يخرج عن الشريط */
+    var halfL = Math.min(46, Math.max(28, cx - 4));
+    var halfR = Math.min(46, Math.max(28, W - cx - 4));
+    var depth = 36;
+    return 'M0 ' + H + ' V' + r + ' Q0 0 ' + r + ' 0 H' + (cx - halfL) +
+           ' C' + (cx - halfL * 0.72) + ' 0 ' + (cx - 30) + ' ' + depth + ' ' + cx + ' ' + depth +
+           ' C' + (cx + 30) + ' ' + depth + ' ' + (cx + halfR * 0.72) + ' 0 ' + (cx + halfR) + ' 0' +
+           ' H' + (W - r) + ' Q' + W + ' 0 ' + W + ' ' + r + ' V' + H + ' Z';
   }
 
-  function slidePage(fromIndex, toIndex) {
-    if (reduceMotion || fromIndex == null || fromIndex === toIndex || page === 'chat.html') return;
-    var main = document.querySelector('.app, main, .main-content');
-    if (!main) return;
-    /* الشريط RTL: زيادة المؤشر تعني الانتقال يساراً، فيدخل المحتوى من اليسار */
-    main.style.setProperty('--nabd-slide-x', (toIndex > fromIndex ? -18 : 18) + 'px');
-    main.classList.add('nabd-slide-in');
-    setTimeout(function () { main.classList.remove('nabd-slide-in'); }, 380);
-  }
-
+  var state = null;
   function init(nav) {
-    if (!nav || nav.dataset.notch) return;
     var links = Array.prototype.slice.call(nav.querySelectorAll('.bottom-link'));
     if (!links.length) return;
-    nav.dataset.notch = '1';
-    nav.querySelectorAll('.nav-bubble, .nav-notch-svg').forEach(function (el) { el.remove(); });
+    if (state && state.nav === nav && nav.querySelector('.nav-bubble') && nav.querySelector('.nav-notch-svg')) return;
 
+    nav.querySelectorAll('.nav-bubble, .nav-notch-svg').forEach(function (el) { el.remove(); });
     var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'nav-notch-svg');
     svg.setAttribute('preserveAspectRatio', 'none');
@@ -112,22 +115,18 @@
     var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     svg.appendChild(path);
     nav.insertBefore(svg, nav.firstChild);
-
     var bubble = document.createElement('span');
     bubble.className = 'nav-bubble';
     bubble.setAttribute('aria-hidden', 'true');
     nav.appendChild(bubble);
     nav.classList.add('has-notch');
 
-    var active = nav.querySelector('.bottom-link.active');
-    if (!active) {
-      /* صفحة مساعد نبض جزء من قسم الذكاء الاصطناعي، فتقف الفقاعة على AI */
-      var activePage = page === 'assistant.html' ? 'ai.html' : page;
-      active = links.filter(function (a) {
-        return (a.getAttribute('href') || '').split('/').pop() === activePage;
-      })[0] || null;
-      if (active) active.classList.add('active');
-    }
+    /* القسم الحالي من اسم الصفحة، لا من كلاس قد يتأخر */
+    var activePage = page === 'assistant.html' ? 'ai.html' : page;
+    var active = links.filter(function (a) {
+      return (a.getAttribute('href') || '').split('/').pop() === activePage;
+    })[0] || nav.querySelector('.bottom-link.active') || null;
+    links.forEach(function (a) { a.classList.toggle('active', a === active); });
     var activeIndex = active ? links.indexOf(active) : -1;
 
     function centerOf(el) {
@@ -135,7 +134,6 @@
       return r.left - n.left + r.width / 2;
     }
     var cx = active ? centerOf(active) : nav.clientWidth / 2;
-
     function setIcon(el) {
       var icon = el && el.querySelector('i, svg');
       bubble.innerHTML = icon ? icon.outerHTML : '';
@@ -155,7 +153,7 @@
       try {
         bubble.animate(
           [{ transform: 'translateY(0) scale(1)' },
-           { transform: 'translateY(6px) scale(.82)' },
+           { transform: 'translateY(7px) scale(.8)' },
            { transform: 'translateY(0) scale(1)' }],
           { duration: ms, easing: 'ease-in-out' }
         );
@@ -170,54 +168,62 @@
       })(t0);
     }
 
-    /* البدء من موضع القسم السابق ثم الانزلاق للقسم الحالي */
-    var stored = null;
-    try {
-      stored = JSON.parse(sessionStorage.getItem('nabd_nav_from') || 'null');
-      sessionStorage.removeItem('nabd_nav_from');
-    } catch (e) {}
-    if (active && stored && typeof stored.ratio === 'number' && nav.clientWidth) {
+    state = { nav: nav, active: active, centerOf: centerOf, paint: paint, setIcon: setIcon,
+              getCx: function () { return cx; }, setCx: function (v) { cx = v; } };
+
+    if (active && stored && typeof stored.ratio === 'number' && nav.clientWidth && !state.animated) {
+      state.animated = true;
       cx = stored.ratio * nav.clientWidth;
       setIcon(links[stored.index] || active);
       paint(cx);
       requestAnimationFrame(function () { go(centerOf(active)); });
-      slidePage(stored.index, activeIndex);
     } else {
       setIcon(active);
       paint(cx);
     }
-
-    links.forEach(function (a) {
-      a.addEventListener('pointerdown', function () {
-        try {
-          sessionStorage.setItem('nabd_nav_from', JSON.stringify({
-            ratio: nav.clientWidth ? cx / nav.clientWidth : 0,
-            index: activeIndex
-          }));
-        } catch (e) {}
-      }, { passive: true });
-    });
-
-    var resizeTimer;
-    addEventListener('resize', function () {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(function () {
-        if (active) cx = centerOf(active);
-        paint(cx);
-      }, 80);
-    }, { passive: true });
-    addEventListener('pageshow', function (e) {
-      if (e.persisted && active) { cx = centerOf(active); setIcon(active); paint(cx); }
-    });
   }
 
-  var nav = document.getElementById('bottomNav');
-  if (nav && nav.querySelector('.bottom-link')) { init(nav); return; }
-  /* بعض الصفحات تبني الشريط بعد التحميل: ننتظره مرة واحدة فقط */
-  var observer = new MutationObserver(function () {
-    var n = document.getElementById('bottomNav');
-    if (n && n.querySelector('.bottom-link')) { observer.disconnect(); init(n); }
+  function ensure() {
+    var nav = document.getElementById('bottomNav');
+    if (nav) init(nav);
+  }
+  ensure();
+  document.addEventListener('DOMContentLoaded', ensure);
+  /* الشريط قد يُعاد بناؤه بعد التحميل: نعيد تركيب التأثير عند الحاجة فقط */
+  var pending = false;
+  new MutationObserver(function () {
+    if (pending) return;
+    var nav = document.getElementById('bottomNav');
+    if (nav && nav.querySelector('.bottom-link') &&
+        (!nav.querySelector('.nav-bubble') || !nav.querySelector('.nav-notch-svg'))) {
+      pending = true;
+      requestAnimationFrame(function () { pending = false; ensure(); });
+    }
+  }).observe(document.documentElement, { childList: true, subtree: true });
+
+  document.addEventListener('pointerdown', function (e) {
+    var a = e.target.closest && e.target.closest('#bottomNav a[href]');
+    if (!a || !state) return;
+    try {
+      sessionStorage.setItem('nabd_nav_from', JSON.stringify({
+        ratio: state.nav.clientWidth ? state.getCx() / state.nav.clientWidth : 0,
+        index: typeof toIndex === 'number' ? toIndex : -1
+      }));
+    } catch (err) {}
+  }, { passive: true, capture: true });
+
+  var resizeTimer;
+  addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      if (state && state.active) { state.setCx(state.centerOf(state.active)); state.paint(state.getCx()); }
+    }, 80);
+  }, { passive: true });
+  addEventListener('pageshow', function (e) {
+    if (e.persisted && state && state.active) {
+      state.setCx(state.centerOf(state.active));
+      state.setIcon(state.active);
+      state.paint(state.getCx());
+    }
   });
-  observer.observe(document.documentElement, { childList: true, subtree: true });
-  setTimeout(function () { observer.disconnect(); }, 6000);
 })();
