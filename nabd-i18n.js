@@ -27,7 +27,7 @@
     'شرح النماذج وطرق الحل السريع': 'Model walkthroughs and quick solving methods', 'مكثفة العلوم': 'Science crash course', 'مراجعة شاملة للمواد العلمية': 'Full review of science subjects',
     'مكثفة اللغة العربية': 'Arabic crash course', 'نصوص ومهارات الكتابة والفهم': 'Texts, writing and comprehension skills',
     'خدمات المنصة': 'Platform services', 'كل ما تحتاجه في مكان واحد': 'Everything you need in one place',
-    'برنامج الختم': 'Completion plan', 'تاسع وبكالوريا': 'Grade 9 & Bac', 'تنظيم الوقت': 'Time organizer', 'جدول المهام': 'Task schedule',
+    'برنامج ختم المنهاج 2027': 'Curriculum Completion 2027', 'برنامج الختم': 'Completion plan', 'تاسع وبكالوريا': 'Grade 9 & Bac', 'تنظيم الوقت': 'Time organizer', 'جدول المهام': 'Task schedule',
     'تنظيم الصور': 'Photo organizer', 'أرشيف اللوحات': 'Boards archive', 'التوقعات': 'Predictions', 'أسئلة متوقعة': 'Expected questions',
     'الدروس': 'Lessons', 'شروحات مبسطة': 'Simple explanations', 'الاختبارات': 'Tests', 'نماذج ونتائج': 'Models & results',
     'المعدل': 'GPA', 'احسب معدلك': 'Calculate your average', 'تعلّم إنكليزية': 'Learn English', 'مراحل ونقاط': 'Stages & points',

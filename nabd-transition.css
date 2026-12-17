@@ -455,3 +455,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
 body[data-page="chat"]{padding-bottom:0!important}
 html.nabd-nav-hidden body,body[data-page="settings"],body[data-page="news"],
 body[data-page="supervision"],body[data-page="premium-admin"]{padding-bottom:env(safe-area-inset-bottom)!important}
+
+/* v214: تنقل أسرع — إيقاف الزخارف لحظة مغادرة الصفحة */
+html.nabd-leaving #nabdSnow{display:none!important}
+html.nabd-leaving *{animation-play-state:paused!important}

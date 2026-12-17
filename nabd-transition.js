@@ -21,10 +21,14 @@
     u.hash = '';
     return u.href;
   }
-  ['pointerdown','touchstart'].forEach(function (type) {
+  ['pointerdown','touchstart','pointerover'].forEach(function (type) {
     document.addEventListener(type, function (e) {
       var href = target(e);
       if (href) prefetch(href);
+      if (type === 'pointerdown' && href) {
+        /* تحرير المعالج لحظة التنقل: إيقاف الثلج والحركات الزخرفية */
+        document.documentElement.classList.add('nabd-leaving');
+      }
     }, { passive: true, capture: true });
   });
   /* تنظيف أي بقايا من نسخة سابقة كانت تعرض مؤشر التحميل */
