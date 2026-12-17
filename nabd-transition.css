@@ -214,3 +214,13 @@ body .bottom-nav .bottom-link.active::before{content:""!important;display:block!
 body .bottom-nav .bottom-link.active::after{content:""!important;display:block!important;width:56px!important;height:56px!important;top:-22px!important}
 body .bottom-nav .bottom-link i,body .bottom-nav .bottom-link svg{font-size:20px!important;width:22px!important;height:22px!important}
 body .bottom-nav .bottom-link.active i,body .bottom-nav .bottom-link.active svg{transform:translateY(-22px)!important}
+
+/* v200 تجويف SVG */
+body .bottom-nav{background:transparent!important;box-shadow:none!important;border-radius:0!important}
+.nav-notch-svg{position:absolute;inset:0;width:100%;height:100%;z-index:0;filter:drop-shadow(0 -8px 18px rgba(0,0,0,.14))}
+.nav-notch-svg path{fill:var(--surface,#fff)}
+.nav-bubble{position:absolute;top:-24px;width:56px;height:56px;margin-left:-28px;border-radius:50%;background:linear-gradient(145deg,color-mix(in srgb,var(--primary,#0b6a3b) 72%,#fff),var(--primary,#0b6a3b));box-shadow:0 12px 24px -8px var(--primary,#0b6a3b);display:grid;place-items:center;color:#fff;z-index:3;pointer-events:none}
+.nav-bubble i,.nav-bubble svg{font-size:22px!important;width:24px!important;height:24px!important;color:#fff!important;transform:none!important}
+body .bottom-nav .bottom-link{z-index:2}
+body .bottom-nav .bottom-link.active::before,body .bottom-nav .bottom-link.active::after{display:none!important;content:none!important}
+body .bottom-nav .bottom-link.active i,body .bottom-nav .bottom-link.active svg{opacity:0!important;transform:none!important}
