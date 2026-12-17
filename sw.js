@@ -1,4 +1,4 @@
-const CACHE_VERSION = '2026-12-17-nav-center-icon-v201';
+const CACHE_VERSION = '2026-12-17-nav-match-topbar-v202';
 const STATIC_CACHE = `nabd-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `nabd-runtime-${CACHE_VERSION}`;
 

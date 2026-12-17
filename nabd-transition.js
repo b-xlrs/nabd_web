@@ -76,7 +76,8 @@
     var active = nav.querySelector('.bottom-link.active') || links[0];
     cx = centerOf(active); paint(cx);
     bubble.innerHTML = active.querySelector('i,svg') ? active.querySelector('i,svg').outerHTML : '';
-    links.forEach(function (a) { a.addEventListener('pointerdown', function () { go(a); }, { passive: true }); });
+    links.forEach(function (a) { a.addEventListener('pointerdown', function () { try { sessionStorage.setItem('nabd_nav_from', String(cx)); } catch (e) {} }, { passive: true }); });
+    try { var pf = parseFloat(sessionStorage.getItem('nabd_nav_from')); sessionStorage.removeItem('nabd_nav_from'); if (pf && Math.abs(pf - cx) > 4) { var target = cx; cx = pf; paint(cx); go(active); } } catch (e) {}
     addEventListener('resize', function () { var a = nav.querySelector('.bottom-link.active') || links[0]; cx = centerOf(a); paint(cx); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 60); });
