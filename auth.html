@@ -415,7 +415,7 @@
   try {
     if (localStorage.getItem('nabd_google_pending') && !/access_token=|[?&]code=/.test(location.hash + location.search)) {
       setTimeout(() => { if (!gHandled) { try { localStorage.removeItem('nabd_google_pending'); } catch (e) {} const keys = [...new URLSearchParams(location.search).keys(), ...new URLSearchParams(location.hash.replace(/^#/, '')).keys()];
-        setMessage('[v169] رجعت من Google بدون جلسة دخول. الرابط: ' + location.hostname + location.pathname + ' | مفاتيح الرابط: ' + (keys.join(', ') || 'لا شيء') + '. أرسل صورة لهذه الرسالة.'); } }, 6000);
+        const qp = new URLSearchParams(location.search + '&' + location.hash.replace(/^#/, '')); setMessage('رجعت من Google بدون جلسة دخول. الخطأ: ' + (qp.get('error_code') || qp.get('error') || 'غير معروف') + ' — ' + (qp.get('error_description') || '') + ' أرسل صورة لهذه الرسالة.'); } }, 6000);
     }
   } catch (e) { /* تجاهل */ }
   if (client?.auth?.onAuthStateChange) client.auth.onAuthStateChange((_e, session) => { if (session?.user) gEnter(session.user); });
