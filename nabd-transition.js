@@ -40,47 +40,28 @@
   addEventListener('pageshow', clear);
 })();
 
-/* v200 شريط سفلي بتجويف SVG متحرك + فقاعة (نفس الكود المطلوب) */
+/* v206: شريط سفلي ثابت بلا دائرة/فقاعة متحركة.
+   يظهر في الأقسام الرئيسية (الدردشة، الرئيسية، الذكاء الاصطناعي، الملف الشخصي)
+   ويختفي في الإعدادات وبوابة المشرفين والأخبار. */
 (function () {
   'use strict';
-  var ease = function (k) { return 1 - Math.pow(1 - k, 3); };
-  function notch(cx, W, H) {
-    return 'M0 ' + H + ' V26 Q0 0 26 0 H' + (cx - 74) + ' C' + (cx - 50) + ' 0 ' + (cx - 48) + ' 48 ' + cx + ' 48 C' + (cx + 48) + ' 48 ' + (cx + 50) + ' 0 ' + (cx + 74) + ' 0 H' + (W - 26) + ' Q' + W + ' 0 ' + W + ' 26 V' + H + ' Z';
+  var HIDDEN_PAGES = {
+    'settings.html': true,
+    'news.html': true,
+    'admin-dashboard.html': true,
+    'supervision.html': true,
+    'premium-admin.html': true
+  };
+  var page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  if (!/\.html$/.test(page)) page = 'index.html';
+  document.documentElement.classList.toggle('nabd-nav-hidden', !!HIDDEN_PAGES[page]);
+  try { sessionStorage.removeItem('nabd_nav_from'); } catch (e) {}
+  function clean() {
+    document.querySelectorAll('.nav-bubble, .nav-notch-svg').forEach(function (el) { el.remove(); });
+    var nav = document.getElementById('bottomNav');
+    if (nav) delete nav.dataset.notch;
   }
-  function init() {
-    var nav = document.getElementById('bottomNav'); if (!nav || nav.dataset.notch) return;
-    var links = Array.prototype.slice.call(nav.querySelectorAll('.bottom-link')); if (!links.length) return;
-    nav.dataset.notch = '1';
-    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('class', 'nav-notch-svg'); svg.setAttribute('preserveAspectRatio', 'none');
-    var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    svg.appendChild(path); nav.insertBefore(svg, nav.firstChild);
-    var bubble = document.createElement('span'); bubble.className = 'nav-bubble'; nav.appendChild(bubble);
-    var cx = 0;
-    function centerOf(el) { var r = el.getBoundingClientRect(), n = nav.getBoundingClientRect(); return r.left - n.left + r.width / 2; }
-    function paint(x) {
-      var W = nav.clientWidth, H = nav.clientHeight;
-      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-      path.setAttribute('d', notch(x, W, H));
-      bubble.style.left = x + 'px';
-    }
-    function go(el, ms) {
-      ms = ms || 520; var from = cx || centerOf(el), to = centerOf(el), t0 = performance.now();
-      try { bubble.animate([{ scale: 1 }, { scale: .55 }, { scale: 1 }], { duration: ms }); } catch (e) {}
-      setTimeout(function () { bubble.innerHTML = el.querySelector('i,svg') ? el.querySelector('i,svg').outerHTML : ''; }, ms / 2);
-      (function step(now) {
-        var k = Math.min(1, (now - t0) / ms); cx = from + (to - from) * ease(k); paint(cx);
-        if (k < 1) requestAnimationFrame(step);
-      })(t0);
-    }
-    var active = nav.querySelector('.bottom-link.active') || links[0];
-    cx = centerOf(active); paint(cx);
-    bubble.innerHTML = active.querySelector('i,svg') ? active.querySelector('i,svg').outerHTML : '';
-    links.forEach(function (a) { a.addEventListener('pointerdown', function () { try { sessionStorage.setItem('nabd_nav_from', String(cx)); } catch (e) {} }, { passive: true }); });
-    try { var pf = parseFloat(sessionStorage.getItem('nabd_nav_from')); sessionStorage.removeItem('nabd_nav_from'); if (pf && Math.abs(pf - cx) > 4) { var target = cx; cx = pf; paint(cx); go(active); } } catch (e) {}
-    addEventListener('resize', function () { var a = nav.querySelector('.bottom-link.active') || links[0]; cx = centerOf(a); paint(cx); });
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 60); });
-  else { setTimeout(init, 60); setTimeout(function(){var n=document.getElementById('bottomNav'); if(n){delete n.dataset.notch; var b=n.querySelector('.nav-bubble'),v=n.querySelector('.nav-notch-svg'); if(b)b.remove(); if(v)v.remove();} init();},700); }
-  new MutationObserver(function () { init(); }).observe(document.body, { childList: true, subtree: false });
+  clean();
+  document.addEventListener('DOMContentLoaded', clean);
+  addEventListener('pageshow', clean);
 })();

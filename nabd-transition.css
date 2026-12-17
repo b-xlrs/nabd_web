@@ -242,3 +242,68 @@ body .bottom-nav{bottom:0!important;z-index:1000!important;height:calc(72px + en
 /* v205 إصلاح إزاحة الشريط وحذف الأيقونة الذهبية */
 body .bottom-nav{left:0!important;right:0!important;transform:none!important;width:100%!important;max-width:none!important;margin:0!important}
 .nav-bubble{background:var(--primary,#0b6a3b)!important;border:0!important}
+
+/* ===== v206: شريط سفلي ثابت وموحّد — بلا دائرة ذهبية وبلا فقاعة متحركة =====
+   سبب التخبيص السابق: فقاعة/تجويف SVG يُحقن بالجافاسكربت ويتحرك بين الأقسام،
+   مع قواعد متعارضة من نسخ v182-v205 تجعل الأيقونة الوسطى دائرة كبيرة في صفحات دون أخرى.
+   هنا تثبيت نهائي واحد يلغي كل ذلك. */
+body .bottom-nav{
+  position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;
+  transform:none!important;width:100%!important;max-width:none!important;margin:0!important;
+  height:calc(64px + env(safe-area-inset-bottom))!important;min-height:64px!important;
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom))!important;
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:2px!important;align-items:stretch!important;
+  background:var(--surface,#fff)!important;border:0!important;border-top:1px solid var(--line,rgba(120,180,150,.25))!important;
+  border-radius:18px 18px 0 0!important;box-shadow:0 -6px 22px rgba(0,0,0,.10)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:visible!important;z-index:1000!important;
+  view-transition-name:none!important;contain:layout style;
+}
+body .bottom-nav::before,body .bottom-nav::after{display:none!important;content:none!important}
+body .bottom-nav .nav-bubble,body .bottom-nav .nav-notch-svg{display:none!important}
+body .bottom-nav .bottom-link,body .bottom-nav>a,body .bottom-nav>button{
+  position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:3px!important;width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:5px 2px!important;
+  border:0!important;border-radius:14px!important;background:transparent!important;box-shadow:none!important;transform:none!important;
+  color:var(--muted,#7a8a82)!important;font-size:10.5px!important;font-weight:700!important;line-height:1.15!important;
+  text-decoration:none!important;overflow:visible!important;white-space:nowrap!important;
+  transition:background-color .18s ease,color .18s ease!important;animation:none!important;
+}
+body .bottom-nav .bottom-link::before,body .bottom-nav .bottom-link::after,
+body .bottom-nav .bottom-link.active::before,body .bottom-nav .bottom-link.active::after{
+  display:none!important;content:none!important;width:0!important;height:0!important;box-shadow:none!important;
+}
+body .bottom-nav .bottom-link i,body .bottom-nav .bottom-link svg,
+body .bottom-nav .bottom-link:nth-child(3) i,body .bottom-nav .bottom-link:nth-child(3) svg{
+  display:grid!important;place-items:center!important;width:24px!important;height:24px!important;margin:0!important;
+  border:0!important;border-radius:0!important;background:none!important;background-image:none!important;
+  -webkit-background-clip:border-box!important;background-clip:border-box!important;
+  -webkit-text-fill-color:currentColor!important;color:currentColor!important;
+  font-size:20px!important;line-height:1!important;filter:none!important;box-shadow:none!important;
+  transform:none!important;animation:none!important;opacity:1!important;transition:color .18s ease!important;
+}
+body .bottom-nav .bottom-link span,body .bottom-nav .bottom-link:nth-child(3) span{
+  position:static!important;display:block!important;max-width:100%!important;margin:0!important;padding:0!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+  color:currentColor!important;font-size:10.5px!important;font-weight:700!important;line-height:1.15!important;
+  opacity:1!important;transform:none!important;transition:color .18s ease!important;
+}
+body .bottom-nav .bottom-link.active{
+  background:color-mix(in srgb,var(--primary,#0b6a3b) 13%,transparent)!important;
+  color:var(--primary,#0b6a3b)!important;box-shadow:none!important;
+}
+body .bottom-nav .bottom-link.active i,body .bottom-nav .bottom-link.active svg,
+body .bottom-nav .bottom-link.active span{color:var(--primary,#0b6a3b)!important;-webkit-text-fill-color:var(--primary,#0b6a3b)!important;opacity:1!important;transform:none!important}
+body .bottom-nav .bottom-link:active{transform:none!important;background:color-mix(in srgb,var(--primary,#0b6a3b) 18%,transparent)!important}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
+body[data-page="chat"]{padding-bottom:0!important}
+
+/* إخفاء الشريط في الإعدادات وبوابة المشرفين والأخبار فقط،
+   وإبقاؤه ظاهراً في الدردشة والرئيسية والذكاء الاصطناعي والملف الشخصي وبقية الأقسام. */
+html.nabd-nav-hidden body .bottom-nav,
+body[data-page="settings"] .bottom-nav,
+body[data-page="news"] .bottom-nav,
+body[data-page="supervision"] .bottom-nav,
+body[data-page="premium-admin"] .bottom-nav{display:none!important}
+html.nabd-nav-hidden body,
+body[data-page="settings"],body[data-page="news"],
+body[data-page="supervision"],body[data-page="premium-admin"]{padding-bottom:env(safe-area-inset-bottom)!important}
