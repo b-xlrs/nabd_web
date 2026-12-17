@@ -154,3 +154,6 @@ body[data-page="home"] .nx-slide{min-height:190px!important;padding:22px!importa
 body[data-page="home"] .nx-slide-copy b{font-size:23px!important}
 body[data-page="home"] .nx-slide-copy small{font-size:14px!important;line-height:1.7!important}
 body[data-page="home"] .nx-slide img{width:100%;height:100%;object-fit:cover}
+body[data-page="home"] .nx-slide.has-img{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;color:#fff!important}
+body[data-page="home"] .nx-slide.has-img .nx-slide-copy b,body[data-page="home"] .nx-slide.has-img .nx-slide-copy small{color:#fff!important;text-shadow:0 1px 8px rgba(0,0,0,.65)}
+body[data-page="home"] .nx-slide.has-img .nx-slide-deco{display:none!important}
