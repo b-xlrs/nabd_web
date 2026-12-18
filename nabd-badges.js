@@ -52,7 +52,7 @@
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'public_chat_messages' }, p => { if (p.new?.sender_id !== uid && page() !== 'chat') { counts.chatPublic += 1; counts.chat += 1; paint(); } maybeNotify('public', p.new); soon(); })
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'private_chat_messages' }, p => { if (p.new?.sender_id !== uid && page() !== 'chat') { counts.chatPrivate += 1; counts.chat += 1; paint(); } maybeNotify('private', p.new); soon(); })
         .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'private_chat_messages' }, () => soon(200))
-        .subscribe(status => { if (status === 'CLOSED' || status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') { try { c.removeChannel(chan); } catch { /* تجاهل */ } chan = null; setTimeout(startRealtime, 4000); } });
+        .subscribe(status => { if ((status === 'CLOSED' || status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') && chan) { const dead = chan; chan = null; /* إزالة القناة من داخل ردّ الاشتراك نفسه تسبب استدعاءً متكرراً لا نهائياً (RangeError) عند انقطاع الاتصال، فنؤجلها لما بعد انتهاء الرد */ setTimeout(() => { try { c.removeChannel(dead); } catch { /* تجاهل */ } }, 0); setTimeout(startRealtime, 4000); } });
     } catch { chan = null; }
   }
 
