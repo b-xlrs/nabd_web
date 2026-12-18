@@ -6,7 +6,7 @@
   if (window.__nabdSpa) return;
   window.__nabdSpa = true;
 
-  const EXCLUDED = new Set(['auth', 'admin-dashboard', 'supervision', 'premium-admin']);
+  const ALLOWED = new Set(['index', 'chat', 'ai', 'news', 'profile']); // مرحلة أولى حذرة: الشريط السفلي فقط
   const cache = new Map();       // route -> {nodes:[], scroll, title, bodyClass}
   const loadedScripts = new Set([...document.scripts].map(s => s.src).filter(Boolean));
   const loadedStyles = new Set([...document.querySelectorAll('link[rel="stylesheet"]')].map(l => l.href));
@@ -18,6 +18,8 @@
   // انقل محتوى الرئيسية الحالي داخل الجذر دون إعادة إنشائه
   while (document.body.firstChild) root.appendChild(document.body.firstChild);
   document.body.appendChild(root);
+  const shellNav = root.querySelector('#bottomNav');
+  if (shellNav) document.body.appendChild(shellNav);
   cache.set('index', { nodes: [...root.childNodes], scroll: 0, title: document.title, bodyClass: document.body.className });
 
   const style = document.createElement('style');
@@ -32,7 +34,7 @@
       if (u.origin !== location.origin) return null;
       const m = u.pathname.match(/\/([^\/]+)\.html$/);
       if (!m) return null;
-      return EXCLUDED.has(m[1]) ? null : m[1];
+      return ALLOWED.has(m[1]) ? m[1] : null;
     } catch { return null; }
   };
 
@@ -77,8 +79,9 @@
     const html = await res.text();
     const doc = new DOMParser().parseFromString(html, 'text/html');
     await ensureStyles(doc);
+    doc.querySelectorAll('#bottomNav').forEach(el => el.remove());
     const entry = {
-      nodes: [...doc.body.childNodes].filter(n => !(n.nodeType === 1 && n.tagName === 'SCRIPT')),
+      nodes: [...doc.body.childNodes].filter(n => !(n.nodeType === 1 && (n.tagName === 'SCRIPT' || n.id === 'bottomNav'))),
       scroll: 0,
       title: doc.title || document.title,
       bodyClass: doc.body.className,
@@ -96,12 +99,17 @@
       const prev = cache.get(current);
       if (prev) prev.scroll = window.scrollY;
       const entry = await load(route);
+      document.querySelectorAll('body > .modal-backdrop, body > .nabd-transition-overlay').forEach(el => el.remove());
       root.replaceChildren(...entry.nodes);
       document.body.className = entry.bodyClass;
       document.title = entry.title;
       current = route;
       if (entry.doc) { const d = entry.doc; entry.doc = null; await runScripts(d, route); }
-      document.dispatchEvent(new Event('DOMContentLoaded', { bubbles: true }));
+      if (shellNav) shellNav.querySelectorAll('a[href]').forEach(a => {
+        const r = routeOf(a.href);
+        a.classList.toggle('active', r === route);
+        if (r === route) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      });
       document.dispatchEvent(new CustomEvent('nabd:page', { detail: { route } }));
       window.scrollTo(0, entry.scroll || 0);
       if (push) history.pushState({ route }, '', route === 'index' ? location.pathname : '#/' + route);
@@ -136,7 +144,7 @@
 
   history.replaceState({ route: 'index' }, '', location.href);
   const initial = (location.hash.match(/^#\/([\w-]+)/) || [])[1];
-  if (initial && initial !== 'index' && !EXCLUDED.has(initial)) show(initial, false);
+  if (initial && initial !== 'index' && ALLOWED.has(initial)) show(initial, false);
 
   window.NabdSPA = { go: r => show(r, true), current: () => current };
 })();
