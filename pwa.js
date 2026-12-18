@@ -109,6 +109,10 @@
   const reloadWithFreshNavigation = () => {
     if (nabdOAuthReturn) return; // لا تعيد التحميل أثناء التقاط جلسة Google
     if (reloading) return;
+    try {
+      if (sessionStorage.getItem('nabd_sw_reloaded')) return;
+      sessionStorage.setItem('nabd_sw_reloaded', '1');
+    } catch (e) { /* تجاهل */ }
     reloading = true;
     const nextUrl = new URL(window.location.href);
     nextUrl.searchParams.set(refreshMarker, String(Date.now()));

@@ -10,7 +10,7 @@
     layer = document.createElement('div');
     layer.id = 'nabdSnow';
     layer.setAttribute('aria-hidden', 'true');
-    var count = Math.min(38, Math.max(28, Math.round(innerWidth / 12))); /* v192: تساقط مستمر وكثيف */
+    var count = Math.min(16, Math.max(10, Math.round(innerWidth / 26))); /* v218: ثلج خفيف لا يعلّق الأجهزة الضعيفة */
     for (var i = 0; i < count; i++) {
       var flake = document.createElement('span');
       flake.className = 'nabd-flake';
@@ -51,4 +51,7 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+  document.addEventListener('visibilitychange', function () {
+    if (layer) layer.style.display = document.hidden ? 'none' : '';
+  });
 })();
