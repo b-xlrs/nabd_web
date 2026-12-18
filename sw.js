@@ -1,4 +1,4 @@
-const CACHE_VERSION = '2026-12-18-core-bundle-v219';
+const CACHE_VERSION = '2026-12-18-spa-v220';
 const STATIC_CACHE = `nabd-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `nabd-runtime-${CACHE_VERSION}`;
 
@@ -14,6 +14,7 @@ const APP_SHELL = [
   './exam-countdown.html',
   './nabd-core.css',
   './nabd-core.js',
+  './nabd-spa.js',
   './nabd-home2.css',
   './chat-app.css',
   './chat-app.js',
