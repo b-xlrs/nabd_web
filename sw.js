@@ -1,4 +1,4 @@
-const CACHE_VERSION = '2026-12-18-spa-careful-v222';
+const CACHE_VERSION = '2026-12-18-restore-v221-design-v223';
 const STATIC_CACHE = `nabd-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `nabd-runtime-${CACHE_VERSION}`;
 
