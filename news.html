@@ -129,7 +129,13 @@ html[data-theme=light] .news-material-main{background:radial-gradient(circle at 
 
 
 <script src="nabd-streak.js" defer></script>
-<link rel="stylesheet" href="news-plus.css"><script src="news-plus.js" defer></script></head>
+<link rel="stylesheet" href="news-plus.css"><script src="news-plus.js" defer></script><style id="nabd-news-nav-fix">
+#bottomNav{display:none!important}
+.news-material-main{padding-bottom:calc(18px + env(safe-area-inset-bottom))!important}
+.news-material-main .news-composer-dock{bottom:calc(10px + env(safe-area-inset-bottom))!important}
+.news-material-main:has(.news-composer-dock:not([hidden])){padding-bottom:calc(120px + env(safe-area-inset-bottom))!important}
+</style>
+</head>
 <body data-page="news">
   <div class="app">
     <header class="topbar">

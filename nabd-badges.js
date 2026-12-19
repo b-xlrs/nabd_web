@@ -61,7 +61,6 @@
   const notifOn = k => get(k) !== '0';
   async function showNotif(title, body, tag, groupKey) {
     try {
-      if (window.NabdAndroid?.notify) return; // Android: OneSignal push handles open/background/closed with expandable grouping.
       if (!('Notification' in window) || Notification.permission !== 'granted') return;
       const opts = { body: String(body || '').slice(0, 120) || 'رسالة جديدة', icon: 'assets/icons/icon-192.png', badge: 'assets/icons/icon-192.png', tag, renotify: true, dir: 'rtl', lang: 'ar', data: { url: 'chat.html' } };
       const reg = await navigator.serviceWorker?.getRegistration();
@@ -185,6 +184,6 @@
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   const st = document.createElement('style');
-  st.textContent = '#bottomNav a,#bottomNav .bottom-link{position:relative}.nb-badge{position:absolute;top:2px;inset-inline-start:calc(50% + 4px);min-width:18px;height:18px;padding:0 5px;border-radius:99px;font:800 10.5px/18px Cairo,system-ui,sans-serif;text-align:center;color:#fff;background:#25d366;box-shadow:0 0 0 2px var(--panel,#fff);pointer-events:none}';
+  st.textContent = '#bottomNav a,#bottomNav .bottom-link{position:relative}.nb-badge{position:absolute;top:-4px;inset-inline-start:calc(50% + 2px);z-index:6;min-width:18px;height:18px;padding:0 5px;border-radius:99px;font:800 10.5px/18px Cairo,system-ui,sans-serif;text-align:center;color:#fff;background:#25d366;box-shadow:0 0 0 2px var(--panel,#fff);pointer-events:none}';
   document.head.appendChild(st);
 })();
