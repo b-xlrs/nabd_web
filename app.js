@@ -352,7 +352,7 @@
 
   function renderBrand() {
     $$('.brand-mark').forEach(mark => {
-      mark.innerHTML = '<img src="assets/nabd-logo.jpg" alt="شعار نبض التفوق" decoding="async">';
+      mark.innerHTML = '<img src="assets/nabd-logo-128.jpg" alt="شعار نبض التفوق" decoding="async">';
     });
   }
 

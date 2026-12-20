@@ -143,7 +143,7 @@
         <h2>${esc(L.title)}</h2>
         <div class="meta"><span id="vw">${fmtN(L.views)} مشاهدة</span><span>${ago(L.created_at)}</span>${L.description ? '<button class="mm" id="mm">…المزيد</button>' : ''}</div>
         ${L.description ? `<div class="descbox" id="ds" hidden>${esc(L.description)}</div>` : ''}
-        <div class="ch"><img src="assets/nabd-logo.jpg" alt="" width="44" height="44"><div><b>نبض التفوق <i class="vf fa-solid fa-circle-check"></i></b><small>${esc(L.subject_name)}</small></div><button class="chip" id="allL"><i class="fa-solid fa-list-ul"></i> كل الدروس</button></div>
+        <div class="ch"><img src="assets/nabd-logo-128.jpg" alt="" width="44" height="44"><div><b>نبض التفوق <i class="vf fa-solid fa-circle-check"></i></b><small>${esc(L.subject_name)}</small></div><button class="chip" id="allL"><i class="fa-solid fa-list-ul"></i> كل الدروس</button></div>
         <div class="acts"><button class="act ${L.liked ? 'on' : ''}" id="lk"><i class="fa-${L.liked ? 'solid' : 'regular'} fa-thumbs-up"></i><span id="lkn">${fmtN(L.likes)}</span></button><button class="act" id="cmo"><i class="fa-regular fa-comment"></i><span id="cmc">${fmtN(L.comments)}</span></button><button class="act" id="sh"><i class="fa-solid fa-share"></i><span>مشاركة</span></button></div>
         <button class="cmcard" id="cmcard"><div class="h"><b>التعليقات</b><small id="cmn">${fmtN(L.comments)}</small><i class="fa-solid fa-up-right-and-down-left-from-center"></i></div><div class="pv" id="cmpv"><span class="muted">اضغط لإضافة تعليق أو قراءة التعليقات</span></div></button>
         <h3 class="rel-h">دروس المادة</h3><div class="rel" id="rel"></div>

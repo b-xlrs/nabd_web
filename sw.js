@@ -1,4 +1,4 @@
-const CACHE_VERSION = '2026-12-19-badge-news-notif-v224';
+const CACHE_VERSION = '2026-12-21-perf-v225';
 const STATIC_CACHE = `nabd-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `nabd-runtime-${CACHE_VERSION}`;
 
@@ -17,7 +17,7 @@ const APP_SHELL = [
   './nabd-home2.css',
   './chat-app.css',
   './chat-app.js',
-  './assets/nabd-logo.jpg',
+  './assets/nabd-logo-128.jpg',
   './assets/icons/icon-192.png'
 ];
 

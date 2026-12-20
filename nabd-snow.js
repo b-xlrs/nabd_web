@@ -4,6 +4,7 @@
   var KEY = 'nabd_snow_v184';
   var on = true;
   try { on = localStorage.getItem(KEY) !== '0'; } catch (e) { /* تجاهل */ }
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) on = false;
   var layer = null;
   function build() {
     if (layer) return layer;
@@ -54,4 +55,14 @@
   document.addEventListener('visibilitychange', function () {
     if (layer) layer.style.display = document.hidden ? 'none' : '';
   });
+  /* أداء: إيقاف الثلج أثناء التمرير/اللمس حتى لا ينافس التحكم */
+  var resumeT = 0;
+  var pauseSnow = function () {
+    if (!layer || !on) return;
+    layer.style.visibility = 'hidden';
+    clearTimeout(resumeT);
+    resumeT = setTimeout(function () { if (layer) layer.style.visibility = ''; }, 450);
+  };
+  window.addEventListener('scroll', pauseSnow, { passive: true, capture: true });
+  window.addEventListener('touchmove', pauseSnow, { passive: true });
 })();

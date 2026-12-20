@@ -201,7 +201,7 @@
     if (!thumb && (S.profiles.get(id)?.has || id === S.uid)) needAvatar(id);
     return `<span class="av ${size}" data-av="${esc(id)}" style="--h:${hueOf(id)}">${thumb ? `<img src="${thumb}" alt="" decoding="async">` : esc(initials(name))}</span>`;
   }
-  const brandAvatar = (size = '') => `<span class="av brand ${size}"><img src="assets/nabd-logo.jpg" alt="" width="50" height="50"></span>`;
+  const brandAvatar = (size = '') => `<span class="av brand ${size}"><img src="assets/nabd-logo-128.jpg" alt="" width="50" height="50"></span>`;
 
   async function ensureMyThumb() {
     try {
@@ -979,11 +979,12 @@
   /* احتياطي سريع: إن تأخر الوصول اللحظي نجلب آخر الرسائل بسرعة */
   let fastBusy = false;
   setInterval(async () => {
+    if (startRealtime.wasDown === false) return; /* البث اللحظي شغال: لا استطلاع */
     if (fastBusy || document.visibilityState !== 'visible' || !S.uid) return; const c = cur(); if (!c) return;
     fastBusy = true;
     try { await loadLatest(c, { silent: true }); if (c.scope === 'private') markReadSoon(); } catch { /* تجاهل */ } finally { fastBusy = false; }
   }, 4000);
-  setInterval(() => { if (document.visibilityState === 'visible' && S.uid && S.view.type === 'list') void loadConvs(); }, 8000);
+  setInterval(() => { if (startRealtime.wasDown !== false && document.visibilityState === 'visible' && S.uid && S.view.type === 'list') void loadConvs(); }, 8000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { reconcile(); markReadSoon(); if (S.view.type === 'public' && nearBottom()) markPublicSeen(); } });
   window.addEventListener('online', reconcile);
 

@@ -143,6 +143,17 @@
     });
   });
 
-  navigator.serviceWorker.addEventListener('controllerchange', reloadWithFreshNavigation);
+  // أداء: لا إعادة تحميل فورية عند أول تثبيت أو أثناء الاستخدام؛
+  // التحديث يُفعَّل عند إخفاء الصفحة فيظهر طازجاً عند الفتح التالي.
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  let updatePending = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController) return; // أول تثبيت: لا تحميل مزدوج
+    if (document.hidden) reloadWithFreshNavigation();
+    else updatePending = true;
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && updatePending) reloadWithFreshNavigation();
+  });
 })();
 
