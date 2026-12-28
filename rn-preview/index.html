@@ -1,0 +1,5 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1,shrink-to-fit=no"/><title>نبض التفوق</title><style>html,body{height:100%}body{overflow:hidden;margin:0}#root{display:flex;height:100%;flex:1}#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-family:system-ui;color:#0b6a3b;background:#fdf6e3;font-size:18px}</style></head><body><div id="root"></div><div id="load">جارٍ تحميل نبض التفوق…</div><script>
+(async()=>{try{const parts=await Promise.all([0,1,2,3].map(async i=>{const r=await fetch('./chunk-'+i+'.txt');if(!r.ok)throw new Error(r.status);return r.text()}));
+const s=document.createElement('script');s.src=URL.createObjectURL(new Blob([parts.join('')],{type:'text/javascript'}));
+s.onload=()=>document.getElementById('load')?.remove();document.body.appendChild(s);}catch(e){document.getElementById('load').textContent='تعذّر التحميل، حدّث الصفحة';}})();
+</script></body></html>
